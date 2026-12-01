@@ -1,12 +1,21 @@
-# ai-native-garden
+<p align="center">
+  <img src="./assets/hero-banner.jpg" alt="ai-native-garden — Turning chaotic code into pruned deep modules through mechanical gates" width="100%" />
+</p>
 
-[中文](./README.md) · English
+<h1 align="center">ai-native-garden</h1>
 
-> **Your codebase is the prompt.**
+<p align="center">
+  <strong>Your codebase is the prompt.</strong><br/>
+  <sub>When AI makes writing code free, verification and architecture are the entire cost. Delete a line of prose; add a blocking gate. Less is trust.</sub>
+</p>
 
-When AI makes writing code nearly free, verification and architecture become the entire cost.
-Stop piling prose into docs—make defects **impossible to write, impossible to compile, impossible to pass**.
-Delete a line of prose; add a blocking gate. **Less is trust. Every line shipped in the AI era should be craft.**
+<p align="center">
+  <a href="./README.md">中文</a> ·
+  <strong>English</strong> ·
+  <a href="./SKILL.md">SKILL.md</a> ·
+  <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
+  <code>Zero-Dep Python 3.8+</code> · <code>MIT</code>
+</p>
 
 ---
 
@@ -41,15 +50,19 @@ python3 scripts/audit-slop.py <repo-root> --format json
 
 ---
 
-## Before → After
+## One-Shot Loop & Impact
 
-```text
-Paper Linters       3 ──▶ 0         # Configs never wired into blocking CI eliminated
-God Files          12 ──▶ 0         # Split along volatile decisions into deep modules
-Escape Hatches     47 ──▶ 0         # as any / _ = Exec / unwrap / magic z-index gone
-AGENTS.md         240 ──▶ 38 lines  # Enforced rules pruned; 60-second map, zero duplicates
-Agent Readiness    L1 ──▶ L4 / L5   # 5×20 honest rubric; unknown always scores 0
-```
+<p align="center">
+  <img src="./assets/garden-loop-en.svg" alt="One-Shot 6-Phase Gardening Loop and Before/After Impact" width="100%" />
+</p>
+
+---
+
+## Inverted Trust Pyramid
+
+<p align="center">
+  <img src="./assets/trust-pyramid-en.svg" alt="Inverted Trust Pyramid: L1 Architecture -> L2 Static -> L3 Executable -> L4 Minimal Map" width="100%" />
+</p>
 
 ---
 
@@ -65,27 +78,6 @@ Fusing **Song Dynasty minimalist aesthetics** (restraint, breathing room, zero o
 | **4 · Form as Doctrine** | **Single Blocking Gate** | Local, CI, and release share one entry; silent success, verbose failure; zero silent skips | Paper Linters = 0 |
 | **5 · Swift & Bounded** | **Bounded & Measured Speed** | Bound every external boundary (input, concurrency, retries, timeout with cancellation); enforce budgets + differential equivalence | Bounds & budgets red-tested |
 | **6 · Serene & Polyglot** | **Semantic Aesthetics & Core** | Zero UI magic numbers (semantic tokens, paired light/dark contrast); language-agnostic core, 1-page stack adapters | Magic numbers = 0, stack ≤ 1 page |
-
----
-
-## Inverted Trust Pyramid
-
-```text
-L1  Architecture & API     ──▶  Impossible to write   Narrow surface · Deep modules · Bounded work
-L2  Static & Strict Types  ──▶  Impossible to build   AST guards · Fast linters · Strict types
-L3  Executable Proof       ──▶  Impossible to pass    Single gate · Parity · Isolated E2E
-L4  Minimal Rule Map       ──▶  Fallback only         Single AGENTS.md (≤ 60s read)
-```
-
-> Iron rule: **2nd recurrence → machine guard; 3rd recurrence → redesign the API.** No guard ships without a negative-control proof.
-
----
-
-## One-Shot 6-Phase Loop
-
-`Survey` → `Triage` → `Unify` → `Harden` → `Prove` → `Prune`
-
-Every phase has an explicit exit gate: gather evidence first, rank by leverage, unify the blocking gate, encode guards and prove them red on a deliberate violation, verify at runtime, then prune prose and shrink the ratchet.
 
 ---
 

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img" aria-label="One-Shot 6-Phase Loop and Before/After Impact">
+  <defs>
+    <style>
+      .title { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1D2428; letter-spacing: 0.4px; }
+      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #636E72; }
+      .num { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #527E70; }
+      .step { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1D2428; }
+      .desc { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4E5A5E; }
+      .kpi-lbl { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #6A7478; }
+      .kpi-old { font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9A8F82; text-decoration: line-through; }
+      .kpi-new { font: 700 15.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #233136; }
+      .kpi-accent { font: 700 15.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #467365; }
+      .badge { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #B84A39; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="299" rx="12" fill="#F7F4EE" stroke="#DDD6C8"/>
+
+  <text x="36" y="36" class="title">ONE-SHOT 6-PHASE GARDENING LOOP</text>
+  <text x="36" y="54" class="sub">Every phase has an explicit exit gate — no guard ships without negative-control proof</text>
+  <text x="884" y="36" text-anchor="end" class="badge">SURVEY → PRUNE</text>
+  <line x1="36" y1="68" x2="884" y2="68" stroke="#E5DFD3"/>
+
+  <g transform="translate(36, 86)">
+    <!-- 01 -->
+    <rect x="0" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
+    <rect x="0" y="0" width="128" height="4" rx="2" fill="#233136"/>
+    <text x="12" y="22" class="num">01 · PHASE</text>
+    <text x="12" y="42" class="step">Survey</text>
+    <text x="12" y="62" class="desc">Trace real CI graph</text>
+    <text x="12" y="78" class="desc">Score 5x20 baseline</text>
+
+    <line x1="129" y1="46" x2="141" y2="46" stroke="#527E70" stroke-width="1.5"/>
+    <polygon points="144,46 138,42 138,50" fill="#527E70"/>
+
+    <!-- 02 -->
+    <rect x="144" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
+    <rect x="144" y="0" width="128" height="4" rx="2" fill="#324B4E"/>
+    <text x="156" y="22" class="num">02 · PHASE</text>
+    <text x="156" y="42" class="step">Triage</text>
+    <text x="156" y="62" class="desc">Rank L1→L4 by ROI</text>
+    <text x="156" y="78" class="desc">No prose-first fixes</text>
+
+    <line x1="273" y1="46" x2="285" y2="46" stroke="#527E70" stroke-width="1.5"/>
+    <polygon points="288,46 282,42 282,50" fill="#527E70"/>
+
+    <!-- 03 -->
+    <rect x="288" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
+    <rect x="288" y="0" width="128" height="4" rx="2" fill="#467365"/>
+    <text x="300" y="22" class="num">03 · PHASE</text>
+    <text x="300" y="42" class="step">Unify</text>
+    <text x="300" y="62" class="desc">Single blocking gate</text>
+    <text x="300" y="78" class="desc">Zero paper linters</text>
+
+    <line x1="417" y1="46" x2="429" y2="46" stroke="#527E70" stroke-width="1.5"/>
+    <polygon points="432,46 426,42 426,50" fill="#527E70"/>
+
+    <!-- 04 -->
+    <rect x="432" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
+    <rect x="432" y="0" width="128" height="4" rx="2" fill="#5B8A72"/>
+    <text x="444" y="22" class="num">04 · PHASE</text>
+    <text x="444" y="42" class="step">Harden</text>
+    <text x="444" y="62" class="desc">AST, types &amp; ratchet</text>
+    <text x="444" y="78" class="desc">Prove red on bad code</text>
+
+    <line x1="561" y1="46" x2="573" y2="46" stroke="#527E70" stroke-width="1.5"/>
+    <polygon points="576,46 570,42 570,50" fill="#527E70"/>
+
+    <!-- 05 -->
+    <rect x="576" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
+    <rect x="576" y="0" width="128" height="4" rx="2" fill="#7D9E92"/>
+    <text x="588" y="22" class="num">05 · PHASE</text>
+    <text x="588" y="42" class="step">Prove</text>
+    <text x="588" y="62" class="desc">Parity, race &amp; E2E</text>
+    <text x="588" y="78" class="desc">Enforce perf budgets</text>
+
+    <line x1="705" y1="46" x2="717" y2="46" stroke="#527E70" stroke-width="1.5"/>
+    <polygon points="720,46 714,42 714,50" fill="#527E70"/>
+
+    <!-- 06 -->
+    <rect x="720" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#B84A39" stroke-width="1.2"/>
+    <rect x="720" y="0" width="128" height="4" rx="2" fill="#B84A39"/>
+    <text x="732" y="22" class="num" fill="#B84A39">06 · PHASE</text>
+    <text x="732" y="42" class="step">Prune</text>
+    <text x="732" y="62" class="desc">Delete enforced prose</text>
+    <text x="732" y="78" class="desc">Retire ratchet to {}</text>
+  </g>
+
+  <line x1="36" y1="202" x2="884" y2="202" stroke="#E5DFD3"/>
+  <g transform="translate(36, 218)">
+    <rect x="0" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
+    <text x="14" y="22" class="kpi-lbl">Paper Linters</text>
+    <text x="14" y="47" class="kpi-old">3</text>
+    <text x="34" y="47" class="kpi-accent">→ 0</text>
+
+    <rect x="172" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
+    <text x="186" y="22" class="kpi-lbl">God Files</text>
+    <text x="186" y="47" class="kpi-old">12</text>
+    <text x="212" y="47" class="kpi-accent">→ 0</text>
+
+    <rect x="344" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
+    <text x="358" y="22" class="kpi-lbl">Escape Hatches</text>
+    <text x="358" y="47" class="kpi-old">47</text>
+    <text x="384" y="47" class="kpi-accent">→ 0</text>
+
+    <rect x="516" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
+    <text x="530" y="22" class="kpi-lbl">AGENTS.md Size</text>
+    <text x="530" y="47" class="kpi-old">240</text>
+    <text x="564" y="47" class="kpi-new">→ 38 LOC</text>
+
+    <rect x="688" y="0" width="160" height="62" rx="8" fill="#233136"/>
+    <text x="702" y="22" class="kpi-lbl" fill="#B6C3C0">Agent Readiness</text>
+    <text x="702" y="47" class="kpi-old" fill="#8C9996">L1</text>
+    <text x="728" y="47" class="kpi-new" fill="#9BD1BC">→ L4 / L5</text>
+  </g>
+</svg>

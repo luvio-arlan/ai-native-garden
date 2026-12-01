@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 370" width="920" height="370" role="img" aria-label="倒置信任金字塔 · Inverted Trust Pyramid">
+  <defs>
+    <style>
+      .title { font: 600 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1D2428; letter-spacing: 0.5px; }
+      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #636E72; }
+      .lvl { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #F7F4EE; letter-spacing: 0.6px; }
+      .lvl-dark { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #1D2428; letter-spacing: 0.6px; }
+      .label { font: 600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #F7F4EE; }
+      .label-dark { font: 600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1D2428; }
+      .note-title { font: 600 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1D2428; }
+      .note-desc { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #5A6569; }
+      .seal { font: 600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", serif; fill: #F7F4EE; }
+      .axis { font: 500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #527E70; letter-spacing: 1px; }
+      .iron { font: 500 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #2E373B; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="369" rx="12" fill="#F7F4EE" stroke="#DDD6C8"/>
+
+  <!-- Header -->
+  <text x="36" y="38" class="title">倒置信任金字塔 · INVERTED TRUST PYRAMID</text>
+  <text x="36" y="57" class="sub">投入杠杆自上而下递减 — 禁止跳过前 3 层直接往文档堆规则</text>
+  <rect x="816" y="22" width="68" height="24" rx="4" fill="#B84A39"/>
+  <text x="850" y="38" text-anchor="middle" class="seal">少即是信</text>
+  <line x1="36" y1="72" x2="884" y2="72" stroke="#E5DFD3"/>
+
+  <!-- Left Leverage Axis -->
+  <line x1="48" y1="98" x2="48" y2="292" stroke="#527E70" stroke-width="1.5"/>
+  <polygon points="48,90 43,100 53,100" fill="#527E70"/>
+  <text x="48" y="312" text-anchor="middle" class="axis">高杠杆</text>
+
+  <!-- L1 Trapezoid (widest = highest leverage) -->
+  <polygon points="84,92 536,92 504,142 116,142" fill="#233136"/>
+  <text x="128" y="122" class="lvl">L1</text>
+  <text x="164" y="122" class="label">架构与 API 边界 · 深模块与有界执行</text>
+
+  <!-- L2 Trapezoid -->
+  <polygon points="120,150 500,150 468,200 152,200" fill="#467365"/>
+  <text x="164" y="180" class="lvl">L2</text>
+  <text x="200" y="180" class="label">静态分析 · 原生 AST · 严格类型</text>
+
+  <!-- L3 Trapezoid -->
+  <polygon points="156,208 464,208 432,258 188,258" fill="#7D9E92"/>
+  <text x="200" y="238" class="lvl">L3</text>
+  <text x="236" y="238" class="label">确定性门禁 · 契约对账 · 隔离 E2E</text>
+
+  <!-- L4 Tip -->
+  <polygon points="192,266 428,266 396,312 224,312" fill="#E6E0D3" stroke="#C9C0B0"/>
+  <text x="242" y="294" class="lvl-dark">L4</text>
+  <text x="276" y="294" class="label-dark">极简 AGENTS.md</text>
+
+  <!-- Connector Hairlines & Right Annotations -->
+  <line x1="528" y1="117" x2="572" y2="117" stroke="#233136" stroke-dasharray="2,3"/>
+  <circle cx="574" cy="117" r="3" fill="#233136"/>
+  <text x="588" y="113" class="note-title">错误「写不出」</text>
+  <text x="588" y="131" class="note-desc">收窄导出面 · 单一安全原语 · 单向 DAG</text>
+
+  <line x1="492" y1="175" x2="572" y2="175" stroke="#467365" stroke-dasharray="2,3"/>
+  <circle cx="574" cy="175" r="3" fill="#467365"/>
+  <text x="588" y="171" class="note-title">错误「编不过」</text>
+  <text x="588" y="189" class="note-desc">Error-Driven 报错自带修复路径 · 毫秒拦截</text>
+
+  <line x1="456" y1="233" x2="572" y2="233" stroke="#7D9E92" stroke-dasharray="2,3"/>
+  <circle cx="574" cy="233" r="3" fill="#7D9E92"/>
+  <text x="588" y="229" class="note-title">错误「测不过」</text>
+  <text x="588" y="247" class="note-desc">本地/CI 单一入口 · 零 skip · 差分等价与预算</text>
+
+  <line x1="420" y1="289" x2="572" y2="289" stroke="#B5AA97" stroke-dasharray="2,3"/>
+  <circle cx="574" cy="289" r="3" fill="#B5AA97"/>
+  <text x="588" y="285" class="note-title">仅作索引兜底</text>
+  <text x="588" y="303" class="note-desc">60 秒读完 · 规则一入机检即删对应散文</text>
+
+  <!-- Bottom Iron Rule Strip -->
+  <line x1="36" y1="332" x2="884" y2="332" stroke="#E5DFD3"/>
+  <circle cx="46" cy="350" r="3.5" fill="#B84A39"/>
+  <text x="58" y="354" class="iron">铁律：同错二犯必入机检（L2/L3），同错三犯必拆 API（L1）；每条新规则必须通过负样本自证。</text>
+</svg>

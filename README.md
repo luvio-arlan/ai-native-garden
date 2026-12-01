@@ -1,12 +1,21 @@
-# ai-native-garden
+<p align="center">
+  <img src="./assets/hero-banner.jpg" alt="ai-native-garden — 从混沌乱码穿过精密门禁，化为有序深模块与留白园林" width="100%" />
+</p>
 
-中文 · [English](./README.en.md)
+<h1 align="center">ai-native-garden</h1>
 
-> **Your codebase is the prompt.** 代码库，是 Agent 唯一认真读的 Prompt。
+<p align="center">
+  <strong>Your codebase is the prompt.</strong> 代码库，是 Agent 唯一认真读的 Prompt。<br/>
+  <sub>AI 让写代码趋近免费，验证与架构成了全部成本。删一行文档，加一道门禁。少即是信，凡入库者，皆应精品。</sub>
+</p>
 
-AI 让写代码趋近免费，验证与架构成了全部成本。
-别再往文档里堆规矩——让错误**写不出、编不过、测不过**。
-删一行文档，加一道门禁。**少即是信，凡入库者，皆应精品。**
+<p align="center">
+  <strong>中文</strong> ·
+  <a href="./README.en.md">English</a> ·
+  <a href="./SKILL.md">SKILL.md</a> ·
+  <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
+  <code>Zero-Dep Python 3.8+</code> · <code>MIT</code>
+</p>
 
 ---
 
@@ -32,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/i
 用 ai-native-garden 给这个仓库做体检，并按六步闭环彻底改造
 ```
 
-或直接零依赖体验静态审计（Python 3.8+，只读不写盘）：
+或直接零依赖体验只读静态审计（Python 3.8+，不修改任何文件）：
 
 ```sh
 python3 scripts/audit-slop.py <repo-root>            # Markdown 体检报告
@@ -41,15 +50,19 @@ python3 scripts/audit-slop.py <repo-root> --format json
 
 ---
 
-## 改造前后 · Before → After
+## 一键六步闭环与改造前后 · One-Shot Loop & Impact
 
-```text
-Paper Linters    3 ──▶ 0        # 配置存在却从未被 CI 阻塞调用的空壳归零
-God Files       12 ──▶ 0        # 按独立变化决策重拆深模块，消除上下文污染
-逃生舱 / 裸调用  47 ──▶ 0        # as any / _ = Exec / unwrap / 魔数 z-index 清零
-AGENTS.md      240 ──▶ 38 行    # 已入机检的说教全删，60 秒读完且零副本漂移
-Readiness       L1 ──▶ L4 / L5  # 五维 0–100 诚信评分，沉默与未知永不得分
-```
+<p align="center">
+  <img src="./assets/garden-loop-zh.svg" alt="一键六步改造闭环与改造前后量化对比" width="100%" />
+</p>
+
+---
+
+## 倒置信任金字塔 · Inverted Trust Pyramid
+
+<p align="center">
+  <img src="./assets/trust-pyramid-zh.svg" alt="倒置信任金字塔：L1 写不出 → L2 编不过 → L3 测不过 → L4 仅兜底" width="100%" />
+</p>
 
 ---
 
@@ -68,32 +81,11 @@ Readiness       L1 ──▶ L4 / L5  # 五维 0–100 诚信评分，沉默与�
 
 ---
 
-## 倒置信任金字塔 · Trust Pyramid
-
-```text
-L1  架构与 API 边界       ──▶  错误「写不出」   收窄导出面 · 深模块 · 有界执行
-L2  静态分析与严格类型    ──▶  错误「编不过」   AST 守卫 · 极速 Lint · 严类型
-L3  确定性验证与运行态    ──▶  错误「测不过」   单一门禁 · 契约对账 · 隔离 E2E
-L4  极简规则入口          ──▶  仅兜底地图       唯一 AGENTS.md（≤ 60 秒读完）
-```
-
-> 铁律：**同错二犯必入机检，同错三犯必拆 API。** 无负样本拦截证明的规则不算交付。
-
----
-
-## 六步一键改造闭环
-
-`Survey 量化体检` → `Triage 杠杆定级` → `Unify 统一门禁` → `Harden 硬约束入码` → `Prove 运行态自证` → `Prune 修剪留白`
-
-每一步均设硬性退出条件：先拿证据，再定杠杆，再造门禁，故意写错验证拦截，最后删多余文档、清棘轮基线。
-
----
-
 ## 多语言引擎与适配器矩阵
 
 | 维度 | 能力范围 | 深度参考 |
 |---|---|---|
-| **零依赖审计引擎** | `scripts/audit-slop.py`：调用图追踪真/假门禁、字符串脱敏词法、Python AST 复杂度、符号级防置换棘轮（`--baseline`/`--check`）、五维 0–100 诚信评分（`--evidence`） | [readiness-rubric.md](./references/readiness-rubric.md) |
+| **零依赖审计引擎** | `scripts/audit-slop.py`：调用图追踪真/假门禁、字符串脱敏词法、Python AST 复杂度、符号级防置换棘轮（`--baseline`/`--check`）、五维 0–100 / L1–L5 诚信评分（`--evidence`） | [readiness-rubric.md](./references/readiness-rubric.md) |
 | **方法论与架构性能** | 纠错决策树、Error-Driven 文案、Ousterhout 深模块、TigerStyle 边界安全、差分等价优化、宋韵 UI 令牌 | [playbook.md](./references/playbook.md) · [architecture-and-performance.md](./references/architecture-and-performance.md) |
 | **Go + Vue 3 / TS** | Go 原生 `archguard` AST、零依赖 `lint-arch.mjs`、Golden Parity、DTO 漂移门禁、Gate 1/2 迁移红线、一键隔离 E2E | [go-vue.md](./references/stacks/go-vue.md) |
 | **TypeScript / React** | 严格 `tsconfig`、`oxlint`/`Biome`、禁危险 `useEffect`、特征切片 DAG、语义令牌与分包 gzip 预算 | [typescript-react.md](./references/stacks/typescript-react.md) |
