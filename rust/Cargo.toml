@@ -1,0 +1,27 @@
+[package]
+name = "garden-audit"
+version = "3.0.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1"
+regex = "1"
+rustpython-parser = { version = "0.4", default-features = false, features = ["num-bigint", "full-lexer"] }
+rustpython-ast = { version = "0.4", default-features = false, features = ["visitor"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+opt-level = 3

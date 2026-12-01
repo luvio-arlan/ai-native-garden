@@ -12,7 +12,7 @@ license: MIT
 compatibility: Requires Python 3.8+ for scripts/audit-slop.py (zero external dependencies).
 metadata:
   author: luvio-arlan
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # ai-native-garden · AI 时代的代码库园艺
@@ -43,7 +43,7 @@ metadata:
 对**任意技术栈、任意规模仓库**按序执行；未达退出条件不得进入下一阶段：
 
 1. **Survey · 量化体检**
-   - 运行本 Skill 目录自带零依赖审计脚本（先定位本 `SKILL.md` 同级 `scripts/audit-slop.py`）：
+   - 运行本 Skill 目录自带零依赖审计脚本（自动优先调用本机 `garden-audit` Rust 极速引擎，未安装时无缝回退零依赖 Python；先定位本 `SKILL.md` 同级 `scripts/audit-slop.py`）：
      ```sh
      python3 "<skill-dir>/scripts/audit-slop.py" "<repo-root>" --format md
      ```

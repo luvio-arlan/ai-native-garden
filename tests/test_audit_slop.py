@@ -25,8 +25,11 @@ class AuditTest(unittest.TestCase):
         return path
 
     def cli(self, *args, status=0):
-        proc = subprocess.run([sys.executable, str(CLI), str(self.root), *map(str, args)],
-                              capture_output=True, text=True)
+        override = os.environ.get('GARDEN_AUDIT_BIN', '').strip()
+        cmd = [override, str(self.root), *map(str, args)] if override else [
+            sys.executable, str(CLI), '--engine', 'python', str(self.root), *map(str, args)
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(proc.returncode, status, proc.stderr or proc.stdout)
         return proc.stdout
 

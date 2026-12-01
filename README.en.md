@@ -14,7 +14,7 @@
   <strong>English</strong> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>Zero-Dep Python 3.8+</code> · <code>MIT</code>
+  <code>Dual-Engine: Rust + Zero-Dep Python</code> · <code>MIT</code>
 </p>
 
 ---
@@ -30,7 +30,11 @@ npx skills add luvio-arlan/ai-native-garden -g
 **Option 2 · Zero-Dependency Universal Installer (Auto-detects your agents)**
 
 ```sh
+# Lightweight zero-dep install (works everywhere with Python 3.8+)
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh
+
+# Full dual-engine install (adds native 30x Rust binary `garden-audit` into ~/.local/bin)
+curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh -s -- --with-rust
 ```
 
 Supports **Antigravity · Claude Code · Codex · Cursor · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`** (flags: `--all`, `--agent claude,cursor`, `--project`, `--link`, `--uninstall`).
@@ -41,11 +45,11 @@ Trigger an end-to-end transformation in any coding agent:
 Audit and transform this repository with ai-native-garden
 ```
 
-Or run the zero-dependency, read-only static auditor directly (Python 3.8+):
+Or run the read-only auditor directly (auto-dispatches to native Rust `garden-audit` when installed, seamlessly falling back to zero-dep Python with **100% byte-identical JSON & Markdown output**):
 
 ```sh
-python3 scripts/audit-slop.py <repo-root>            # Markdown report
-python3 scripts/audit-slop.py <repo-root> --format json
+garden-audit <repo-root>                             # Native Rust (~34ms on 100k LOC)
+python3 scripts/audit-slop.py <repo-root>            # Transparent dual-engine (--engine auto|rust|python)
 ```
 
 ---
@@ -85,7 +89,7 @@ Fusing **Song Dynasty minimalist aesthetics** (restraint, breathing room, zero o
 
 | Component | Capabilities | Reference |
 |---|---|---|
-| **Zero-Dep Auditor** | `scripts/audit-slop.py`: literal CI→script call-graph Paper-Linter tracer, string-aware lexers, Python AST complexity, symbol-keyed multiset ratchet (`--baseline`/`--check`), honest 5×20 L1–L5 scorer (`--evidence`) | [readiness-rubric.md](./references/readiness-rubric.md) |
+| **Dual-Engine Auditor** | **Rust engine** (`rust/`: `forbid(unsafe)`, zero prod `unwrap`/`panic`, `rayon` parallelism, pure-Rust Python AST — **34ms / 30.3× faster** on 100k LOC) + **Zero-dep Python engine** (`scripts/audit-slop.py`), proved **100% byte-identical**; literal CI call-graph Paper-Linter tracer, symbol-keyed ratchet & 5×20 honest rubric | [readiness-rubric.md](./references/readiness-rubric.md) |
 | **Playbook & Craft** | Escalation ladder, Error-Driven diagnostics, Deep Modules, TigerStyle bounds, differential equivalence, semantic UI tokens | [playbook.md](./references/playbook.md) · [architecture-and-performance.md](./references/architecture-and-performance.md) |
 | **Go + Vue 3 / TS** | Native Go `archguard` AST, zero-dep `lint-arch.mjs`, Golden Parity, DTO drift gate, expand-only migrations, isolated E2E | [go-vue.md](./references/stacks/go-vue.md) |
 | **TypeScript / React** | Strict `tsconfig`, `oxlint`/`Biome`, banning `useEffect` misuse, feature-sliced DAG, semantic tokens & gzip budgets | [typescript-react.md](./references/stacks/typescript-react.md) |

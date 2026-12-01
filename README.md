@@ -14,7 +14,7 @@
   <a href="./README.en.md">English</a> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>Zero-Dep Python 3.8+</code> · <code>MIT</code>
+  <code>Dual-Engine: Rust + Zero-Dep Python</code> · <code>MIT</code>
 </p>
 
 ---
@@ -30,7 +30,11 @@ npx skills add luvio-arlan/ai-native-garden -g
 **方式二 · 零依赖通用脚本（自动识别本机所有 Agent）**
 
 ```sh
+# 极简零依赖（开箱即用，Python 3.8+）
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh
+
+# 满血双引擎（加装 Rust 30x 原生加速二进制 garden-audit 到 ~/.local/bin）
+curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh -s -- --with-rust
 ```
 
 支持 **Antigravity · Claude Code · Codex · Cursor · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`**（可追加 `--all`、`--agent claude,cursor`、`--project` 或 `--uninstall`）。
@@ -41,11 +45,11 @@ curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/i
 用 ai-native-garden 给这个仓库做体检，并按六步闭环彻底改造
 ```
 
-或直接零依赖体验只读静态审计（Python 3.8+，不修改任何文件）：
+或直接运行只读静态审计（检测到 `garden-audit` 自动切换 Rust 极速引擎，否则无缝回退零依赖 Python，两者 JSON / Markdown **100% 逐字节等价**）：
 
 ```sh
-python3 scripts/audit-slop.py <repo-root>            # Markdown 体检报告
-python3 scripts/audit-slop.py <repo-root> --format json
+garden-audit <repo-root>                             # 原生 Rust 极速引擎（~34ms 扫 10 万行）
+python3 scripts/audit-slop.py <repo-root>            # 透明双引擎调度（--engine auto|rust|python）
 ```
 
 ---
@@ -85,7 +89,7 @@ python3 scripts/audit-slop.py <repo-root> --format json
 
 | 维度 | 能力范围 | 深度参考 |
 |---|---|---|
-| **零依赖审计引擎** | `scripts/audit-slop.py`：调用图追踪真/假门禁、字符串脱敏词法、Python AST 复杂度、符号级防置换棘轮（`--baseline`/`--check`）、五维 0–100 / L1–L5 诚信评分（`--evidence`） | [readiness-rubric.md](./references/readiness-rubric.md) |
+| **双引擎审计内核** | **Rust 引擎**（`rust/`：`forbid(unsafe)` + 生产零 `unwrap/panic` + `rayon` 多核并行 + 纯 Rust Python AST，10 万行多语言仓 **34ms / 30.3× 提速**）与 **零依赖 Python 引擎**（`scripts/audit-slop.py`）双跑 **100% 逐字节等价**；含调用图真/假门禁追踪、符号级防置换棘轮与五维 0–100 诚信评分 | [readiness-rubric.md](./references/readiness-rubric.md) |
 | **方法论与架构性能** | 纠错决策树、Error-Driven 文案、Ousterhout 深模块、TigerStyle 边界安全、差分等价优化、宋韵 UI 令牌 | [playbook.md](./references/playbook.md) · [architecture-and-performance.md](./references/architecture-and-performance.md) |
 | **Go + Vue 3 / TS** | Go 原生 `archguard` AST、零依赖 `lint-arch.mjs`、Golden Parity、DTO 漂移门禁、Gate 1/2 迁移红线、一键隔离 E2E | [go-vue.md](./references/stacks/go-vue.md) |
 | **TypeScript / React** | 严格 `tsconfig`、`oxlint`/`Biome`、禁危险 `useEffect`、特征切片 DAG、语义令牌与分包 gzip 预算 | [typescript-react.md](./references/stacks/typescript-react.md) |

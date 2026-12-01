@@ -7,11 +7,25 @@ cd "${ROOT}"
 sh -n install.sh
 sh -n scripts/verify.sh
 
-python3 -m py_compile scripts/audit-slop.py scripts/garden_audit/*.py tests/test_audit_slop.py
+python3 -m py_compile scripts/audit-slop.py scripts/garden_audit/*.py tests/test_*.py
+
+if command -v cargo >/dev/null 2>&1; then
+  cd rust
+  cargo clippy --all-targets -- -D warnings
+  cargo test
+  cargo build --release
+  cd ..
+  GARDEN_AUDIT_BIN="${ROOT}/rust/target/release/garden-audit" python3 -m unittest discover -s tests -p 'test_audit_slop.py' -v
+fi
+
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 
-python3 scripts/audit-slop.py . --format json > /dev/null
-python3 scripts/audit-slop.py . --check > /dev/null
+python3 scripts/audit-slop.py . --engine python --format json > /dev/null
+python3 scripts/audit-slop.py . --engine python --check > /dev/null
+if [ -x "${ROOT}/rust/target/release/garden-audit" ]; then
+  "${ROOT}/rust/target/release/garden-audit" . --format json > /dev/null
+  "${ROOT}/rust/target/release/garden-audit" . --check > /dev/null
+fi
 
 sh install.sh --dry-run --all > /dev/null
 sh install.sh --dry-run --project . > /dev/null

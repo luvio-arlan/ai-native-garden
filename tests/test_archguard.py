@@ -83,6 +83,8 @@ class ArchguardTest(unittest.TestCase):
                 self.assertTrue((dest / 'references' / 'playbook.md').is_file())
                 self.assertFalse((dest / '.git').exists())
                 self.assertFalse((dest / 'tests').exists())
+                self.assertFalse((dest / 'assets').exists())
+                self.assertFalse((dest / 'rust').exists())
 
     def test_auditor_latency_budget(self):
         start = time.monotonic()
