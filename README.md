@@ -38,13 +38,36 @@ When AI makes generating code nearly free, **verification and architecture becom
 
 Not another prompt pack—it is an **executable harness skill** fusing Lauren Tan's (`@poteto`) *Trust Pyramid*, *Harness Engineering* (OpenAI / Anthropic / Hashimoto / Stripe), *TigerStyle*, *Ousterhout Deep Modules*, and **Song Dynasty minimalist aesthetics** (restraint, breathing room, zero ornament):
 
-| Differentiator | How It Works |
-| :--- | :--- |
-| **Dual-Engine Auditor** | Ships a **30× faster native Rust binary** (`garden-audit`: `forbid(unsafe)`, zero prod `unwrap`/`panic`, Rayon parallel scan, pure-Rust Python AST) + a **zero-dep Python 3.8+ fallback**, verified **100% byte-identical**. |
-| **Real CI Call-Graph Tracing** | Traces literal edges (`.github/workflows` → `Makefile` → `scripts/*.sh` → `package.json` → tool binary) instead of naive grep, exposing dead **Paper Linters** and masked exits. |
-| **Honest `unknown = 0` Scoring** | Five-dimension 0–100 Agent Readiness rubric (`L1`–`L5`). Unverified claims and stale commit evidence always score `0`—silence never passes. |
-| **Symbol-Keyed Ratchet** | Freezes legacy debt by `(rule, file, symbol, token)` without line numbers. Fixing A can never buy a new B; new code is 100% strict while old debt shrinks to `{}`. |
-| **One-Shot 6-Phase Protocol** | Any coding agent runs `Survey → Triage → Unify → Harden → Prove → Prune` end-to-end, proving every new guard red on a deliberate violation before shipping. |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="26%">Differentiator</th>
+      <th align="left" width="74%">How It Works</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Dual-Engine Auditor</strong><br/><sub>30× Rust · Zero-Dep Python</sub></td>
+      <td>Ships a <strong>30× faster native Rust binary</strong> (<code>garden-audit</code>: <code>forbid(unsafe)</code>, zero prod <code>unwrap</code>/<code>panic</code>, Rayon parallel scan, pure-Rust Python AST) + a <strong>zero-dep Python 3.8+ fallback</strong>, verified <strong>100% byte-identical</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>Real CI Call-Graph</strong><br/><sub>Exposes Paper Linters</sub></td>
+      <td>Traces literal edges (<code>.github/workflows</code> → <code>Makefile</code> → <code>scripts/*.sh</code> → <code>package.json</code> → tool binary) instead of naive grep, exposing dead <strong>Paper Linters</strong> and masked exits.</td>
+    </tr>
+    <tr>
+      <td><strong>Honest Scoring</strong><br/><sub>Unknown &amp; Stale = 0</sub></td>
+      <td>Five-dimension 0–100 Agent Readiness rubric (<code>L1</code>–<code>L5</code>). Unverified claims and stale commit evidence always score <code>0</code>—silence never passes.</td>
+    </tr>
+    <tr>
+      <td><strong>Symbol-Keyed Ratchet</strong><br/><sub>Line-Number Free</sub></td>
+      <td>Freezes legacy debt by <code>(rule, file, symbol, token)</code> without line numbers. Fixing A can never buy a new B; new code is 100% strict while old debt shrinks to <code>{}</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>6-Phase Protocol</strong><br/><sub>Red-Tested Delivery</sub></td>
+      <td>Any coding agent runs <code>Survey → Triage → Unify → Harden → Prove → Prune</code> end-to-end, proving every new guard red on a deliberate violation before shipping.</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -103,14 +126,47 @@ python3 scripts/audit-slop.py <repo-root>            # Auto-dispatches Rust, fal
 
 Eastern minimalist craft (*删繁就简 · 留白 · 克制 · 器以载道 · 素雅百川*) compiled into machine-verifiable invariants:
 
-| Law | Enforceable Invariant | Bar |
-| :--- | :--- | :--- |
-| **1 · Simplify**<br><sub>Singular Deep Primitive</sub> | Expose one safe wrapper per error-prone primitive; split deep modules by volatile decision, not line slicing. | Raw calls = `0` |
-| **2 · Breathing Room**<br><sub>Context Budget & Hygiene</sub> | Enforce file ≤ 800 LOC, dir ≤ 20 files, comments ≤ 5%; freeze legacy debt via symbol ratchet and retire it. | Ratchet = `{}` |
-| **3 · Restraint**<br><sub>Code over Prose</sub> | 2nd recurrence → L1–L3 guard with Error-Driven repair path; delete prose the moment code enforces it. | `AGENTS.md` ≤ 60s |
-| **4 · Form as Doctrine**<br><sub>Single Blocking Gate</sub> | Local, CI, and release share one entry; silent success, verbose failure; zero skips and zero fake configs. | Paper Linters = `0` |
-| **5 · Swift & Bounded**<br><sub>Bounded & Measured Speed</sub> | Bound every boundary (input, concurrency, retries, timeout with cancellation); enforce budgets + parity tests. | Budgets red-tested |
-| **6 · Serene & Polyglot**<br><sub>Semantic Aesthetics & Core</sub> | Zero UI magic numbers (semantic tokens, paired light/dark contrast); language-agnostic core, 1-page stack guides. | Magic values = `0` |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="25%">Law</th>
+      <th align="left" width="57%">Enforceable Invariant</th>
+      <th align="left" width="18%">Bar</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1 · Simplify</strong><br/><sub>Singular Deep Primitive</sub></td>
+      <td>Expose one safe wrapper per error-prone primitive; split deep modules by volatile decision, not line slicing.</td>
+      <td>Raw calls = <code>0</code></td>
+    </tr>
+    <tr>
+      <td><strong>2 · Breathing Room</strong><br/><sub>Context Budget &amp; Hygiene</sub></td>
+      <td>Enforce file ≤ 800 LOC, dir ≤ 20 files, comments ≤ 5%; freeze legacy debt via symbol ratchet and retire it.</td>
+      <td>Ratchet = <code>{}</code></td>
+    </tr>
+    <tr>
+      <td><strong>3 · Restraint</strong><br/><sub>Code over Prose</sub></td>
+      <td>2nd recurrence → L1–L3 guard with Error-Driven repair path; delete prose the moment code enforces it.</td>
+      <td><code>AGENTS.md</code> ≤ 60s</td>
+    </tr>
+    <tr>
+      <td><strong>4 · Form as Doctrine</strong><br/><sub>Single Blocking Gate</sub></td>
+      <td>Local, CI, and release share one entry; silent success, verbose failure; zero skips and zero fake configs.</td>
+      <td>Paper Linters = <code>0</code></td>
+    </tr>
+    <tr>
+      <td><strong>5 · Swift &amp; Bounded</strong><br/><sub>Bounded &amp; Measured Speed</sub></td>
+      <td>Bound every boundary (input, concurrency, retries, timeout with cancellation); enforce budgets + parity tests.</td>
+      <td>Budgets red-tested</td>
+    </tr>
+    <tr>
+      <td><strong>6 · Serene &amp; Polyglot</strong><br/><sub>Semantic Aesthetics &amp; Core</sub></td>
+      <td>Zero UI magic numbers (semantic tokens, paired light/dark contrast); language-agnostic core, 1-page stack guides.</td>
+      <td>Magic values = <code>0</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -123,15 +179,52 @@ Real Apple Silicon benchmark across 400 polyglot files (~100k LOC: TS + Go + Pyt
 | Self-audit (`ai-native-garden`) | `115.6 ms` | **`20.9 ms`** | **5.5×** | 100% byte-identical |
 | 400-file (~100k LOC) Monorepo | `1,036.3 ms` | **`34.2 ms`** | **30.3×** | 100% byte-identical |
 
-| Stack / Module | Built-In Recipes & Enforcement | Guide |
-| :--- | :--- | :--- |
-| **Playbook & Craft** | Escalation ladder, Error-Driven diagnostics, Deep Modules, TigerStyle bounds, semantic tokens | [playbook](./references/playbook.md) · [arch-perf](./references/architecture-and-performance.md) |
-| **Readiness Rubric** | Exact 5×20 scoring checks, L1–L5 proof gates, `--baseline` & `--evidence` CI schemas | [readiness-rubric](./references/readiness-rubric.md) |
-| **Go + Vue 3 / TS** | Native Go `archguard` AST, zero-dep `lint-arch.mjs`, Golden Parity, DTO drift, isolated E2E | [go-vue](./references/stacks/go-vue.md) |
-| **TypeScript / React** | Strict `tsconfig`, `oxlint`/`Biome`, banning `useEffect` misuse, feature-sliced DAG, gzip budgets | [typescript-react](./references/stacks/typescript-react.md) |
-| **Python** | `uv --frozen`, `ruff` + `pyright` strict, `import-linter`, async-blocking & `Hypothesis` invariants | [python](./references/stacks/python.md) |
-| **Rust** | Workspace crate DAG, `clippy` denying prod `unwrap`/`panic`, `cargo-deny`, `proptest`/`miri` | [rust](./references/stacks/rust.md) |
-| **Any Other Stack** | Java, Swift, C++, etc. get full repo auditing & 6-phase workflow; PRs welcome (≤ 1 page/stack) | [SKILL.md](./SKILL.md) |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="22%">Stack / Module</th>
+      <th align="left" width="56%">Built-In Recipes &amp; Enforcement</th>
+      <th align="left" width="22%">Guide</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Playbook &amp; Craft</strong></td>
+      <td>Escalation ladder, Error-Driven diagnostics, Deep Modules, TigerStyle bounds, semantic tokens</td>
+      <td><a href="./references/playbook.md">playbook</a> · <a href="./references/architecture-and-performance.md">arch-perf</a></td>
+    </tr>
+    <tr>
+      <td><strong>Readiness Rubric</strong></td>
+      <td>Exact 5×20 scoring checks, L1–L5 proof gates, <code>--baseline</code> &amp; <code>--evidence</code> CI schemas</td>
+      <td><a href="./references/readiness-rubric.md">readiness-rubric</a></td>
+    </tr>
+    <tr>
+      <td><strong>Go + Vue 3 / TS</strong></td>
+      <td>Native Go <code>archguard</code> AST, zero-dep <code>lint-arch.mjs</code>, Golden Parity, DTO drift, isolated E2E</td>
+      <td><a href="./references/stacks/go-vue.md">go-vue</a></td>
+    </tr>
+    <tr>
+      <td><strong>TypeScript / React</strong></td>
+      <td>Strict <code>tsconfig</code>, <code>oxlint</code>/<code>Biome</code>, banning <code>useEffect</code> misuse, feature-sliced DAG, gzip budgets</td>
+      <td><a href="./references/stacks/typescript-react.md">typescript-react</a></td>
+    </tr>
+    <tr>
+      <td><strong>Python</strong></td>
+      <td><code>uv --frozen</code>, <code>ruff</code> + <code>pyright</code> strict, <code>import-linter</code>, async-blocking &amp; <code>Hypothesis</code> invariants</td>
+      <td><a href="./references/stacks/python.md">python</a></td>
+    </tr>
+    <tr>
+      <td><strong>Rust</strong></td>
+      <td>Workspace crate DAG, <code>clippy</code> denying prod <code>unwrap</code>/<code>panic</code>, <code>cargo-deny</code>, <code>proptest</code>/<code>miri</code></td>
+      <td><a href="./references/stacks/rust.md">rust</a></td>
+    </tr>
+    <tr>
+      <td><strong>Any Other Stack</strong></td>
+      <td>Java, Swift, C++, etc. get full repo auditing &amp; 6-phase workflow; PRs welcome (≤ 1 page/stack)</td>
+      <td><a href="./SKILL.md">SKILL.md</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 

@@ -38,13 +38,36 @@ AI 让写代码趋近免费，**验证与架构成了全部成本**。几乎每�
 
 它是一套**可直接执行的工程驾驭套件**——把土豆姐（`@poteto`）信任金字塔、OpenAI / Anthropic / Hashimoto / Stripe 的 Harness Engineering、TigerStyle、Ousterhout 深模块与**宋代极简美学**融于一炉：
 
-| 独特能力 | 工程实现 |
-| :--- | :--- |
-| **30× 双引擎审计内核** | **纯 Rust 极速引擎**（`garden-audit`：禁 `unsafe`、生产零 `unwrap/panic`、`rayon` 多核并行、纯 Rust 真 Python AST）+ **零依赖 Python 3.8+ 兜底**，双跑 **100% 逐字节等价**。 |
-| **真实 CI 调用图追踪** | 不靠容易误报的字符串 grep，而是沿 `.github/workflows` → `Makefile` → `scripts/*.sh` → `package.json` → 工具二进制做字面调用图追踪，精准揪出**纸面门禁**与静默吞错。 |
-| **诚实评分（未知恒为 0）** | 五维 0–100 Agent Readiness 评分（`L1`–`L5`）。未提供同提交验证证据或证据过期的项一律得 `0` 分——沉默永不等于通过。 |
-| **符号级防置换棘轮** | 按 `(规则, 文件, 符号, 特征)` 锁定历史债务（脱离行号漂移）。修掉旧债 A 绝不能换取新增 B；新代码 100% 严格拦截，旧债渐进清零至 `{}`。 |
-| **六步一键彻底改造** | 任意 Coding Agent 按 `Survey → Triage → Unify → Harden → Prove → Prune` 端到端闭环执行，每条新规则必须经过**故意写错自证拦截**才算交付。 |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="26%">独特能力</th>
+      <th align="left" width="74%">工程实现</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>30× 双引擎审计</strong><br/><sub>Rust 极速 · Python 兜底</sub></td>
+      <td><strong>纯 Rust 原生内核</strong>（<code>garden-audit</code>：禁 <code>unsafe</code>、生产零 <code>unwrap/panic</code>、<code>rayon</code> 多核并行、纯 Rust 真 Python AST）+ <strong>零依赖 Python 3.8+ 兜底</strong>，双跑 <strong>100% 逐字节等价</strong>。</td>
+    </tr>
+    <tr>
+      <td><strong>真实 CI 调用图</strong><br/><sub>精准揪出纸面门禁</sub></td>
+      <td>不靠易误报的字符串 grep，沿 <code>.github/workflows</code> → <code>Makefile</code> → <code>scripts/*.sh</code> → <code>package.json</code> → 工具二进制做字面调用图追踪，精准揪出<strong>纸面门禁</strong>与静默吞错。</td>
+    </tr>
+    <tr>
+      <td><strong>诚实评分机制</strong><br/><sub>未知与过期恒为 0</sub></td>
+      <td>五维 0–100 Agent Readiness 评分（<code>L1</code>–<code>L5</code>）。未提供同提交验证证据或证据过期的项一律得 <code>0</code> 分——沉默永不等于通过。</td>
+    </tr>
+    <tr>
+      <td><strong>符号级防置换棘轮</strong><br/><sub>脱离行号漂移</sub></td>
+      <td>按 <code>(规则, 文件, 符号, 特征)</code> 锁定历史债务。修掉旧债 A 绝不能换取新增 B；新代码 100% 严格拦截，旧债渐进清零至 <code>{}</code>。</td>
+    </tr>
+    <tr>
+      <td><strong>六步一键改造</strong><br/><sub>红灯自证才算交付</sub></td>
+      <td>任意 Coding Agent 按 <code>Survey → Triage → Unify → Harden → Prove → Prune</code> 端到端闭环执行，每条新规则必须经过<strong>故意写错自证拦截</strong>才算交付。</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -103,14 +126,47 @@ python3 scripts/audit-slop.py <repo-root>            # 自动优先 Rust，未�
 
 将**宋代极简美学**（删繁就简、留白、克制、素雅）、**工程洁癖**、**极致性能**与**海纳百川**落成可机器检验的六条铁律：
 
-| 法则 | 机器强制不变量 | 验收红线 |
-| :--- | :--- | :--- |
-| **一 · 删繁就简**<br><sub>Singular Deep Primitive</sub> | 易错原语全仓只留唯一安全封装；按独立易变决策拆深模块，不拆浅层碎片。 | 裸调用 = `0` |
-| **二 · 留白清净**<br><sub>Context Budget & Hygiene</sub> | 守住单文件 ≤ 800 行、目录 ≤ 20 文件、注释 ≤ 5%；符号级棘轮渐进清零。 | 棘轮 = `{}` |
-| **三 · 克制入码**<br><sub>Code over Prose</sub> | 同错二犯必升 L1–L3，Error-Driven 报错自带修复路径；规则入码即删对应文档。 | 60 秒读完 |
-| **四 · 器以载道**<br><sub>Single Blocking Gate</sub> | 本地、CI、发版走同一入口；成功静默、失败详尽；零 silent skip、零假配置。 | 纸面门禁 = `0` |
-| **五 · 疾如风徐如林**<br><sub>Bounded & Measured Speed</sub> | 外部边界全设上限（输入/并发/重试/带取消超时）；热路径定预算并做差分等价。 | 越界必拒 |
-| **六 · 素雅百川**<br><sub>Semantic Aesthetics & Core</sub> | UI 零魔数（语义令牌、明暗成对、克制留白）；方法论语言无关，一页适配新栈。 | 魔数 = `0` |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="25%">法则</th>
+      <th align="left" width="59%">机器强制不变量</th>
+      <th align="left" width="16%">验收红线</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>一 · 删繁就简</strong><br/><sub>Singular Deep Primitive</sub></td>
+      <td>易错原语全仓只留唯一安全封装；按独立易变决策拆深模块，不拆浅层碎片。</td>
+      <td>裸调用 = <code>0</code></td>
+    </tr>
+    <tr>
+      <td><strong>二 · 留白清净</strong><br/><sub>Context Budget &amp; Hygiene</sub></td>
+      <td>守住单文件 ≤ 800 行、目录 ≤ 20 文件、注释 ≤ 5%；符号级棘轮渐进清零。</td>
+      <td>棘轮 = <code>{}</code></td>
+    </tr>
+    <tr>
+      <td><strong>三 · 克制入码</strong><br/><sub>Code over Prose</sub></td>
+      <td>同错二犯必升 L1–L3，Error-Driven 报错自带修复路径；规则入码即删对应文档。</td>
+      <td>60 秒读完</td>
+    </tr>
+    <tr>
+      <td><strong>四 · 器以载道</strong><br/><sub>Single Blocking Gate</sub></td>
+      <td>本地、CI、发版走同一入口；成功静默、失败详尽；零 silent skip、零假配置。</td>
+      <td>纸面门禁 = <code>0</code></td>
+    </tr>
+    <tr>
+      <td><strong>五 · 疾如风徐如林</strong><br/><sub>Bounded &amp; Measured Speed</sub></td>
+      <td>外部边界全设上限（输入/并发/重试/带取消超时）；热路径定预算并做差分等价。</td>
+      <td>越界必拒</td>
+    </tr>
+    <tr>
+      <td><strong>六 · 素雅百川</strong><br/><sub>Semantic Aesthetics &amp; Core</sub></td>
+      <td>UI 零魔数（语义令牌、明暗成对、克制留白）；方法论语言无关，一页适配新栈。</td>
+      <td>魔数 = <code>0</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -123,15 +179,52 @@ Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + 
 | 本仓库自审 | `115.6 ms` | **`20.9 ms`** | **5.5×** | 100% 逐字节一致 |
 | 400 文件（~10 万行）Monorepo | `1,036.3 ms` | **`34.2 ms`** | **30.3×** | 100% 逐字节一致 |
 
-| 技术栈 / 模块 | 开箱即用护栏与深度手册 | 入口 |
-| :--- | :--- | :--- |
-| **方法论与架构性能** | 纠错决策树、Error-Driven 文案、深模块、TigerStyle 边界、差分等价、宋韵 UI 令牌 | [playbook](./references/playbook.md) · [arch-perf](./references/architecture-and-performance.md) |
-| **评分与 CI 接入** | 五维 5×20 细则、L1–L5 累积证明门槛、`--baseline` 与 `--evidence` 契约 | [readiness-rubric](./references/readiness-rubric.md) |
-| **Go + Vue 3 / TS** | Go 原生 `archguard` AST、零依赖 `lint-arch.mjs`、Golden Parity、DTO 漂移、隔离 E2E | [go-vue](./references/stacks/go-vue.md) |
-| **TypeScript / React** | 严格 `tsconfig`、`oxlint`/`Biome`、禁危险 `useEffect`、特征切片 DAG、分包 gzip 预算 | [typescript-react](./references/stacks/typescript-react.md) |
-| **Python** | `uv --frozen`、`ruff` + `pyright` strict、`import-linter`、禁 async 阻塞、`Hypothesis` | [python](./references/stacks/python.md) |
-| **Rust** | Workspace crate DAG、`clippy` 生产禁 `unwrap`/`panic`、`cargo-deny`、`proptest`/`miri` | [rust](./references/stacks/rust.md) |
-| **其他技术栈** | Java / Swift / C++ 等天然支持仓库级审计与六步改造；欢迎 PR 新增适配器（≤ 1 页） | [SKILL.md](./SKILL.md) |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="22%">技术栈 / 模块</th>
+      <th align="left" width="56%">开箱即用护栏与深度手册</th>
+      <th align="left" width="22%">入口</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>方法论与架构性能</strong></td>
+      <td>纠错决策树、Error-Driven 文案、深模块、TigerStyle 边界、差分等价、宋韵 UI 令牌</td>
+      <td><a href="./references/playbook.md">playbook</a> · <a href="./references/architecture-and-performance.md">arch-perf</a></td>
+    </tr>
+    <tr>
+      <td><strong>评分与 CI 接入</strong></td>
+      <td>五维 5×20 细则、L1–L5 累积证明门槛、<code>--baseline</code> 与 <code>--evidence</code> 契约</td>
+      <td><a href="./references/readiness-rubric.md">readiness-rubric</a></td>
+    </tr>
+    <tr>
+      <td><strong>Go + Vue 3 / TS</strong></td>
+      <td>Go 原生 <code>archguard</code> AST、零依赖 <code>lint-arch.mjs</code>、Golden Parity、DTO 漂移、隔离 E2E</td>
+      <td><a href="./references/stacks/go-vue.md">go-vue</a></td>
+    </tr>
+    <tr>
+      <td><strong>TypeScript / React</strong></td>
+      <td>严格 <code>tsconfig</code>、<code>oxlint</code>/<code>Biome</code>、禁危险 <code>useEffect</code>、特征切片 DAG、分包 gzip 预算</td>
+      <td><a href="./references/stacks/typescript-react.md">typescript-react</a></td>
+    </tr>
+    <tr>
+      <td><strong>Python</strong></td>
+      <td><code>uv --frozen</code>、<code>ruff</code> + <code>pyright</code> strict、<code>import-linter</code>、禁 async 阻塞、<code>Hypothesis</code></td>
+      <td><a href="./references/stacks/python.md">python</a></td>
+    </tr>
+    <tr>
+      <td><strong>Rust</strong></td>
+      <td>Workspace crate DAG、<code>clippy</code> 生产禁 <code>unwrap</code>/<code>panic</code>、<code>cargo-deny</code>、<code>proptest</code>/<code>miri</code></td>
+      <td><a href="./references/stacks/rust.md">rust</a></td>
+    </tr>
+    <tr>
+      <td><strong>其他技术栈</strong></td>
+      <td>Java / Swift / C++ 等天然支持仓库级审计与六步改造；欢迎 PR 新增适配器（≤ 1 页）</td>
+      <td><a href="./SKILL.md">SKILL.md</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
