@@ -1,111 +1,143 @@
 <p align="center">
-  <img src="./assets/hero-banner.jpg" alt="ai-native-garden — 从混沌乱码穿过精密门禁，化为有序深模块与留白园林" width="100%" />
+  <img src="./assets/hero-banner.jpg" alt="ai-native-garden — Turning chaotic code into pruned deep modules through mechanical gates" width="100%" />
 </p>
 
 <h1 align="center">ai-native-garden</h1>
 
 <p align="center">
-  <strong>Your codebase is the prompt.</strong> 代码库，是 Agent 唯一认真读的 Prompt。<br/>
-  <sub>AI 让写代码趋近免费，验证与架构成了全部成本。删一行文档，加一道门禁。少即是信，凡入库者，皆应精品。</sub>
+  <strong>Your codebase is the prompt.</strong><br/>
+  <sub>Stop adding prose to AGENTS.md. Turn any repo into a self-enforcing, extreme-performance, zero-slop codebase.</sub>
 </p>
 
 <p align="center">
-  <strong>中文</strong> ·
-  <a href="./README.en.md">English</a> ·
+  <strong>English</strong> ·
+  <a href="./README.zh-CN.md">简体中文</a> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>Dual-Engine: Rust + Zero-Dep Python</code> · <code>MIT</code>
+  <code>Dual-Engine: Rust + Python</code> · <code>MIT</code>
 </p>
 
 ---
 
-## 30 秒一键安装
+## The Pain: Why AI Coding Loops Break at Scale
 
-**方式一 · 标准 Agent Skills CLI（推荐）**
+When AI makes generating code nearly free, **verification and architecture become the entire cost**. Every team hits the same four walls:
+
+- **Prose rules decay.** As context grows, agents ignore long `AGENTS.md` / `CLAUDE.md` checklists and copy whatever messy patterns already exist in the repo.
+- **Same bug, five times.** You catch a defect in review, add another reminder to docs, and tomorrow an agent ships the exact same bug again.
+- **Paper Linters lie.** `.eslintrc` or `.golangci.yml` sits in the repo while CI never invokes it—or silently swallows failures with `continue-on-error` / `|| true`.
+- **Human review collapses.** Agents ship 10× more lines than humans can inspect. Manual diff policing turns into a low-trust treadmill.
+
+---
+
+## Why `ai-native-garden` Is Different
+
+Not another prompt pack—it is an **executable harness skill** fusing Lauren Tan's (`@poteto`) *Trust Pyramid*, *Harness Engineering* (OpenAI / Anthropic / Hashimoto / Stripe), *TigerStyle*, *Ousterhout Deep Modules*, and **Song Dynasty minimalist aesthetics** (restraint, breathing room, zero ornament):
+
+| Differentiator | How It Works |
+| :--- | :--- |
+| **Dual-Engine Auditor** | Ships a **30× faster native Rust binary** (`garden-audit`: `forbid(unsafe)`, zero prod `unwrap`/`panic`, Rayon parallel scan, pure-Rust Python AST) + a **zero-dep Python 3.8+ fallback**, verified **100% byte-identical**. |
+| **Real CI Call-Graph Tracing** | Traces literal edges (`.github/workflows` → `Makefile` → `scripts/*.sh` → `package.json` → tool binary) instead of naive grep, exposing dead **Paper Linters** and masked exits. |
+| **Honest `unknown = 0` Scoring** | Five-dimension 0–100 Agent Readiness rubric (`L1`–`L5`). Unverified claims and stale commit evidence always score `0`—silence never passes. |
+| **Symbol-Keyed Ratchet** | Freezes legacy debt by `(rule, file, symbol, token)` without line numbers. Fixing A can never buy a new B; new code is 100% strict while old debt shrinks to `{}`. |
+| **One-Shot 6-Phase Protocol** | Any coding agent runs `Survey → Triage → Unify → Harden → Prove → Prune` end-to-end, proving every new guard red on a deliberate violation before shipping. |
+
+---
+
+## 30-Second Install
+
+**Option 1 · Universal Agent Skills CLI (Recommended)**
 
 ```sh
 npx skills add luvio-arlan/ai-native-garden -g
 ```
 
-**方式二 · 零依赖通用脚本（自动识别本机所有 Agent）**
+**Option 2 · Zero-Dep Installer (Auto-detects all local agents)**
 
 ```sh
-# 极简零依赖（开箱即用，Python 3.8+）
+# Lightweight zero-dep install (works everywhere with Python 3.8+)
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh
 
-# 满血双引擎（加装 Rust 30x 原生加速二进制 garden-audit 到 ~/.local/bin）
+# Full dual-engine install (adds native 30x Rust `garden-audit` to ~/.local/bin)
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh -s -- --with-rust
 ```
 
-支持 **Antigravity · Claude Code · Codex · Cursor · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`**（可追加 `--all`、`--agent claude,cursor`、`--project` 或 `--uninstall`）。
+Supports **Antigravity · Claude Code · Codex · Cursor · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`** (`--all`, `--agent claude,cursor`, `--project`, `--uninstall`).
 
-安装后，对任意 Coding Agent 说一句即可启动全仓改造：
+Trigger a full repository transformation in any agent:
 
 ```text
-用 ai-native-garden 给这个仓库做体检，并按六步闭环彻底改造
+Audit and transform this repository with ai-native-garden
 ```
 
-或直接运行只读静态审计（检测到 `garden-audit` 自动切换 Rust 极速引擎，否则无缝回退零依赖 Python，两者 JSON / Markdown **100% 逐字节等价**）：
+Or run the read-only auditor directly from your terminal:
 
 ```sh
-garden-audit <repo-root>                             # 原生 Rust 极速引擎（~34ms 扫 10 万行）
-python3 scripts/audit-slop.py <repo-root>            # 透明双引擎调度（--engine auto|rust|python）
+garden-audit <repo-root>                             # Native Rust (~34ms on 100k LOC)
+python3 scripts/audit-slop.py <repo-root>            # Auto-dispatches Rust, falls back to Python
 ```
 
 ---
 
-## 一键六步闭环与改造前后 · One-Shot Loop & Impact
+## One-Shot Loop & Real Impact
 
 <p align="center">
-  <img src="./assets/garden-loop-zh.svg" alt="一键六步改造闭环与改造前后量化对比" width="100%" />
+  <img src="./assets/garden-loop-en.svg" alt="One-Shot 6-Phase Gardening Loop and Before/After Impact" width="100%" />
 </p>
 
 ---
 
-## 倒置信任金字塔 · Inverted Trust Pyramid
+## Inverted Trust Pyramid
 
 <p align="center">
-  <img src="./assets/trust-pyramid-zh.svg" alt="倒置信任金字塔：L1 写不出 → L2 编不过 → L3 测不过 → L4 仅兜底" width="100%" />
+  <img src="./assets/trust-pyramid-en.svg" alt="Inverted Trust Pyramid: L1 Architecture to L4 Minimal Map" width="100%" />
 </p>
 
 ---
 
-## 六法 · Six Engineering Laws
+## The Six Engineering Laws
 
-融合**宋代极简美学**（删繁就简、留白、克制、素雅）、**工程洁癖**、**极致性能**与**海纳百川**的开源精神——每一条美学都落成可机器验证的硬约束：
+Eastern minimalist craft (*删繁就简 · 留白 · 克制 · 器以载道 · 素雅百川*) compiled into machine-verifiable invariants:
 
-| 法则 | 核心公理 | 机器强制手段 | 验收红线 |
-|---|---|---|---|
-| **一 · 删繁就简** | **Singular Deep Primitive** | 易错原语全仓只留唯一安全封装；按独立易变决策拆深模块，不拆浅层碎片 | 裸调用 = 0 |
-| **二 · 留白清净** | **Context Budget & Hygiene** | 单文件 ≤ 800 行、目录 ≤ 20 文件、注释 ≤ 5%；符号级棘轮渐进清零 | 棘轮 = `{}` |
-| **三 · 克制入码** | **Code over Prose** | 同错二犯必升机检，Error-Driven 报错自带修复路径；规则入码即删文档 | `AGENTS.md` 60 秒读完 |
-| **四 · 器以载道** | **Single Blocking Gate** | 本地、CI、发版走同一入口；成功静默、失败详尽；零 silent skip | Paper Linter = 0 |
-| **五 · 疾如风徐如林** | **Bounded & Measured Speed** | 外部边界必设上限（输入/并发/重试/带取消超时）；热路径定预算并跑差分等价 | 越界必拒，预算必检 |
-| **六 · 素雅百川** | **Semantic Aesthetics & Polyglot** | UI 严守语义令牌与明暗成对（零色值/`z-index` 魔数）；语言无关，一页适配新栈 | 魔数 = 0，新栈 ≤ 1 页 |
-
----
-
-## 多语言引擎与适配器矩阵
-
-| 维度 | 能力范围 | 深度参考 |
-|---|---|---|
-| **双引擎审计内核** | **Rust 引擎**（`rust/`：`forbid(unsafe)` + 生产零 `unwrap/panic` + `rayon` 多核并行 + 纯 Rust Python AST，10 万行多语言仓 **34ms / 30.3× 提速**）与 **零依赖 Python 引擎**（`scripts/audit-slop.py`）双跑 **100% 逐字节等价**；含调用图真/假门禁追踪、符号级防置换棘轮与五维 0–100 诚信评分 | [readiness-rubric.md](./references/readiness-rubric.md) |
-| **方法论与架构性能** | 纠错决策树、Error-Driven 文案、Ousterhout 深模块、TigerStyle 边界安全、差分等价优化、宋韵 UI 令牌 | [playbook.md](./references/playbook.md) · [architecture-and-performance.md](./references/architecture-and-performance.md) |
-| **Go + Vue 3 / TS** | Go 原生 `archguard` AST、零依赖 `lint-arch.mjs`、Golden Parity、DTO 漂移门禁、Gate 1/2 迁移红线、一键隔离 E2E | [go-vue.md](./references/stacks/go-vue.md) |
-| **TypeScript / React** | 严格 `tsconfig`、`oxlint`/`Biome`、禁危险 `useEffect`、特征切片 DAG、语义令牌与分包 gzip 预算 | [typescript-react.md](./references/stacks/typescript-react.md) |
-| **Python** | `uv --frozen`、`ruff` + `pyright` strict、`import-linter`、禁裸 `except`/async 阻塞、`Hypothesis` 不变量 | [python.md](./references/stacks/python.md) |
-| **Rust** | Workspace crate DAG、`clippy` 生产禁 `unwrap`/`panic`、`cargo-deny`、有界并发、`proptest`/`miri`/`criterion` | [rust.md](./references/stacks/rust.md) |
-| **其他技术栈** | Java / Swift / C++ 等天然支持仓库级审计与六法改造；欢迎提 PR 贡献 `references/stacks/<stack>.md`（≤ 1 页） | [SKILL.md](./SKILL.md) |
+| Law | Enforceable Invariant | Bar |
+| :--- | :--- | :--- |
+| **1 · Simplify**<br><sub>Singular Deep Primitive</sub> | Expose one safe wrapper per error-prone primitive; split deep modules by volatile decision, not line slicing. | Raw calls = `0` |
+| **2 · Breathing Room**<br><sub>Context Budget & Hygiene</sub> | Enforce file ≤ 800 LOC, dir ≤ 20 files, comments ≤ 5%; freeze legacy debt via symbol ratchet and retire it. | Ratchet = `{}` |
+| **3 · Restraint**<br><sub>Code over Prose</sub> | 2nd recurrence → L1–L3 guard with Error-Driven repair path; delete prose the moment code enforces it. | `AGENTS.md` ≤ 60s |
+| **4 · Form as Doctrine**<br><sub>Single Blocking Gate</sub> | Local, CI, and release share one entry; silent success, verbose failure; zero skips and zero fake configs. | Paper Linters = `0` |
+| **5 · Swift & Bounded**<br><sub>Bounded & Measured Speed</sub> | Bound every boundary (input, concurrency, retries, timeout with cancellation); enforce budgets + parity tests. | Budgets red-tested |
+| **6 · Serene & Polyglot**<br><sub>Semantic Aesthetics & Core</sub> | Zero UI magic numbers (semantic tokens, paired light/dark contrast); language-agnostic core, 1-page stack guides. | Magic values = `0` |
 
 ---
 
-## 思想源流 · Lineage
+## Measured Speed & Stack Matrix
 
-海纳百川，取百家工程之实，去一切门户之见：
+Real Apple Silicon benchmark across 400 polyglot files (~100k LOC: TS + Go + Python + Rust):
 
-- **核心启发**：Lauren Tan（[@poteto](https://github.com/poteto)）《All Code Is Slop (Except Mine)》（AI Engineer CODE Summit 2026）
-- **海外顶级工程共识**：OpenAI *Harness Engineering* · Anthropic & Boris Cherny *Effective Harnesses* · Mitchell Hashimoto *Engineer the Harness* · Stripe *Minions* · Factory.ai *Agent Readiness* · TigerBeetle *TigerStyle* · John Ousterhout *A Philosophy of Software Design* · Kent Beck *Tidy First?* · Simon Willison & Armin Ronacher
-- **三模型异构共创**：由 **Gemini 4 Neon × GPT-6.2 Astra × Claude Opus 5.5** 协同架构、实现与交叉验证
+| Benchmark | Zero-Dep Python | Native Rust (`garden-audit`) | Speedup | Parity |
+| :--- | ---: | ---: | ---: | :---: |
+| Self-audit (`ai-native-garden`) | `115.6 ms` | **`20.9 ms`** | **5.5×** | 100% byte-identical |
+| 400-file (~100k LOC) Monorepo | `1,036.3 ms` | **`34.2 ms`** | **30.3×** | 100% byte-identical |
+
+| Stack / Module | Built-In Recipes & Enforcement | Guide |
+| :--- | :--- | :--- |
+| **Playbook & Craft** | Escalation ladder, Error-Driven diagnostics, Deep Modules, TigerStyle bounds, semantic tokens | [playbook](./references/playbook.md) · [arch-perf](./references/architecture-and-performance.md) |
+| **Readiness Rubric** | Exact 5×20 scoring checks, L1–L5 proof gates, `--baseline` & `--evidence` CI schemas | [readiness-rubric](./references/readiness-rubric.md) |
+| **Go + Vue 3 / TS** | Native Go `archguard` AST, zero-dep `lint-arch.mjs`, Golden Parity, DTO drift, isolated E2E | [go-vue](./references/stacks/go-vue.md) |
+| **TypeScript / React** | Strict `tsconfig`, `oxlint`/`Biome`, banning `useEffect` misuse, feature-sliced DAG, gzip budgets | [typescript-react](./references/stacks/typescript-react.md) |
+| **Python** | `uv --frozen`, `ruff` + `pyright` strict, `import-linter`, async-blocking & `Hypothesis` invariants | [python](./references/stacks/python.md) |
+| **Rust** | Workspace crate DAG, `clippy` denying prod `unwrap`/`panic`, `cargo-deny`, `proptest`/`miri` | [rust](./references/stacks/rust.md) |
+| **Any Other Stack** | Java, Swift, C++, etc. get full repo auditing & 6-phase workflow; PRs welcome (≤ 1 page/stack) | [SKILL.md](./SKILL.md) |
+
+---
+
+## Lineage
+
+Built in the spirit of *海纳百川* (synthesizing the finest engineering craft without dogma):
+
+- **Core Inspiration**: Lauren Tan ([@poteto](https://github.com/poteto)), *All Code Is Slop (Except Mine)* (AI Engineer CODE Summit 2026)
+- **Engineering Consensus**: OpenAI *Harness Engineering* · Anthropic & Boris Cherny *Effective Harnesses* · Mitchell Hashimoto *Engineer the Harness* · Stripe *Minions* · Factory.ai *Agent Readiness* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?* · Simon Willison & Armin Ronacher
+- **Tri-Model Co-Creation**: Architected, implemented, and cross-verified by **Gemini 4 Neon × GPT-6.2 Astra × Claude Opus 5.5**
 
 ## License
 
