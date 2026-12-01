@@ -81,6 +81,7 @@ class ArchguardTest(unittest.TestCase):
                 self.assertTrue((dest / 'scripts' / 'audit-slop.py').is_file())
                 self.assertTrue((dest / 'scripts' / 'garden_audit' / 'cli.py').is_file())
                 self.assertTrue((dest / 'references' / 'playbook.md').is_file())
+                self.assertTrue((dest / 'references' / 'large-repos.md').is_file())
                 self.assertFalse((dest / '.git').exists())
                 self.assertFalse((dest / 'tests').exists())
                 self.assertFalse((dest / 'assets').exists())

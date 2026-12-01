@@ -13,6 +13,12 @@ pub struct Inspection {
     pub stdlib: BTreeSet<String>,
 }
 
+fn is_doc_comment(comment: &str) -> bool {
+    (comment.starts_with("///") && !comment.starts_with("////"))
+        || comment.starts_with("//!")
+        || (comment.starts_with("/**") && !comment.starts_with("/***") && comment != "/**/")
+}
+
 fn file(
     inv: &Inventory,
     f: &File,
@@ -65,7 +71,7 @@ fn file(
     let mut lines = BTreeSet::new();
     for &(pos, comment) in &src.comments {
         let start = src.line(pos);
-        if start != 1 || !comment.starts_with("#!") {
+        if (start != 1 || !comment.starts_with("#!")) && !is_doc_comment(comment) {
             lines.extend(start..start + comment.lines().count());
         }
         let sym = foreign::symbol(&scopes, pos);

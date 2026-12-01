@@ -142,7 +142,7 @@ Eastern minimalist craft (*删繁就简 · 留白 · 克制 · 器以载道 · �
     </tr>
     <tr>
       <td><strong>2 · Breathing Room</strong><br/><sub>Context Budget &amp; Hygiene</sub></td>
-      <td>Enforce file ≤ 800 LOC, dir ≤ 20 files, comments ≤ 5%; freeze legacy debt via symbol ratchet and retire it.</td>
+      <td>Default file ≤ 800 LOC (single-axis Deep Modules exempt), dir ≤ 20 files, impl comments ≤ 5% (doc comments exempt); freeze legacy debt via symbol ratchet.</td>
       <td>Ratchet = <code>{}</code></td>
     </tr>
     <tr>
@@ -192,6 +192,11 @@ Real Apple Silicon benchmark across 400 polyglot files (~100k LOC: TS + Go + Pyt
       <td><strong>Playbook &amp; Craft</strong></td>
       <td>Escalation ladder, Error-Driven diagnostics, Deep Modules, TigerStyle bounds, semantic tokens</td>
       <td><a href="./references/playbook.md">playbook</a> · <a href="./references/architecture-and-performance.md">arch-perf</a></td>
+    </tr>
+    <tr>
+      <td><strong>Large Repos &amp; Monorepos</strong></td>
+      <td>Mandatory baseline freeze, 1-slice multi-PR rollout, tiered <code>--affected</code>/<code>--full</code> gates, symlink multi-tool compat</td>
+      <td><a href="./references/large-repos.md">large-repos</a></td>
     </tr>
     <tr>
       <td><strong>Readiness Rubric</strong></td>

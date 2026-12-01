@@ -10,7 +10,7 @@
 
 | 检查 | 5 pts 判据 | 失败处方 |
 |---|---|---|
-| `single rule entry` | 仓库根仅 `AGENTS.md`，无 `repo.duplicate-rules` / `repo.bloated-agents` | 合并规则至单一 `AGENTS.md`（≤ 200 行） |
+| `single rule entry` | 仓库根仅 `AGENTS.md`，无 `repo.duplicate-rules` / `repo.bloated-agents`（symlink 指针自动放行） | 合并规则至单一 `AGENTS.md`（≤ 200 行）；多工具共存改用 symlink |
 | `file and directory sizes` | 无 `repo.oversized`、`repo.flat-directory` | 拆巨型文件与扁平高密度目录 |
 | `architecture guard` | 存在 `archguard` / `lint-arch` / `dependency-cruiser` / `importlinter` / `archunit` 之一 | 落一条可运行的架构守卫 |
 | `repository hygiene` | 无 `repo.tracked-secret`、`repo.debt-marker` | 清密钥名与 `TODO/FIXME/HACK` |
@@ -188,4 +188,4 @@ python3 scripts/audit-slop.py <repo-root> --limit 600                      # 巨
 | 证据先产 | `build_ok` / `tests_ok` 由同一 job 前序步骤真实产出后写入，`revision` 用当前 commit 短 SHA |
 | 基线受审 | `--write-baseline` 由显式 PR 触发，人工 review 条目增减 |
 | 成功静默 | 全绿不刷日志；失败打印完整 JSON 与 Top 发现 |
-| 本地同源 | 开发机跑同一条命令（`scripts/verify.sh` 已含 `--check`） |
+| 本地同源 | 开发机跑同一条命令（`scripts/verify.sh` 已含 `--check`；大仓可分 `--affected` 与 `--full` 模式，详见 [large-repos.md](./large-repos.md)） |

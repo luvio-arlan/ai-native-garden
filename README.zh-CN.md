@@ -142,7 +142,7 @@ python3 scripts/audit-slop.py <repo-root>            # 自动优先 Rust，未�
     </tr>
     <tr>
       <td><strong>二 · 留白清净</strong><br/><sub>Context Budget &amp; Hygiene</sub></td>
-      <td>守住单文件 ≤ 800 行、目录 ≤ 20 文件、注释 ≤ 5%；符号级棘轮渐进清零。</td>
+      <td>默认单文件 ≤ 800 行（单变化轴深模块免机械拆）、目录 ≤ 20 文件、实现注释 ≤ 5%（API 文档注释除外）；符号级棘轮冻结存量。</td>
       <td>棘轮 = <code>{}</code></td>
     </tr>
     <tr>
@@ -192,6 +192,11 @@ Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + 
       <td><strong>方法论与架构性能</strong></td>
       <td>纠错决策树、Error-Driven 文案、深模块、TigerStyle 边界、差分等价、宋韵 UI 令牌</td>
       <td><a href="./references/playbook.md">playbook</a> · <a href="./references/architecture-and-performance.md">arch-perf</a></td>
+    </tr>
+    <tr>
+      <td><strong>大仓与 Monorepo 协议</strong></td>
+      <td>强制先冻基线、单切片多 PR 推进、同入口 <code>--affected</code>/<code>--full</code> 分层门禁、多工具 symlink 兼容</td>
+      <td><a href="./references/large-repos.md">large-repos</a></td>
     </tr>
     <tr>
       <td><strong>评分与 CI 接入</strong></td>

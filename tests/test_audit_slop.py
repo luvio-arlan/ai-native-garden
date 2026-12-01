@@ -226,6 +226,18 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(data['workspaces'][0]['files']['fixture'], 1)
         self.assertEqual(sum(f['rule'] == 'repo.tracked-secret' for f in data['findings']), 1)
 
+    def test_large_repo_cache_skip_doc_comments_and_rule_symlinks(self):
+        for cache_dir in ('.turbo', '.nx', 'bazel-out', '.svelte-kit'):
+            self.put(cache_dir + '/sample.ts', 'x as never;')
+        self.put('AGENTS.md', 'Single source of truth.\n')
+        os.symlink(self.root / 'AGENTS.md', self.root / 'CLAUDE.md')
+        self.put('api.ts', '/**\n * Public API.\n * @param x input\n */\nexport function f(x: number) { return x; }\n')
+        self.put('lib.rs', '//! Module docs.\n/// Public API.\npub fn f() -> u32 { 1 }\n')
+        self.put('debt.ts', '/** TO' + 'DO: tidy */\nexport const a = 1;\n')
+        self.put('noisy.ts', '//// divider\n// impl note\nexport const b = 2;\n')
+        findings = [(f['rule'], f['rel_path']) for f in self.report()['findings']]
+        self.assertEqual(findings, [('repo.comment-ratio', 'noisy.ts'), ('repo.debt-marker', 'debt.ts')])
+
     def test_cli_contract_and_stability(self):
         self.assertTrue(os.access(CLI, os.X_OK))
         self.assertTrue(self.cli().startswith('# Codebase Garden Audit:'))

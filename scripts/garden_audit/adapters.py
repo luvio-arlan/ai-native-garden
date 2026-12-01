@@ -122,6 +122,12 @@ def inspect_foreign(item, src, emit):
     return symbol
 
 
+def is_doc_comment(comment):
+    return ((comment.startswith('///') and not comment.startswith('////'))
+            or comment.startswith('//!')
+            or (comment.startswith('/**') and not comment.startswith('/***') and comment != '/**/'))
+
+
 def findings(inventory, limit):
     found = []
     dirs = Counter()
@@ -157,7 +163,7 @@ def findings(inventory, limit):
         comment_lines = set()
         for offset, comment in src.comments:
             start = src.line(offset)
-            if not (start == 1 and comment.startswith('#!')):
+            if not (start == 1 and comment.startswith('#!')) and not is_doc_comment(comment):
                 comment_lines.update(range(start, start + len(comment.splitlines())))
             directives = []
             if path.suffix == '.py':

@@ -9,7 +9,9 @@ from .models import WorkspaceAudit
 
 
 SKIP = set('.git .hg .svn node_modules dist build target coverage .venv venv __pycache__ '
-           '.next .nuxt .tox .nox .pytest_cache .ruff_cache .mypy_cache .gradle .build '
+           '.next .nuxt .turbo .nx .svelte-kit .astro .cache storybook-static '
+           'bazel-out bazel-bin bazel-testlogs '
+           '.tox .nox .pytest_cache .ruff_cache .mypy_cache .gradle .build '
            'outputs tmp test-results playwright-report .gocache'.split())
 MANIFEST = {'package.json': 'js', 'pyproject.toml': 'python', 'go.mod': 'go',
             'Cargo.toml': 'rust', 'pom.xml': 'java', 'build.gradle': 'java',

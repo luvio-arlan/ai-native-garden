@@ -22,8 +22,8 @@
 
 | 规则 | 阈值 | 例外 |
 |---|---|---|
-| 单文件行数 | ≤ 850 | 零例外，不设棘轮 |
-| 注释占比 | ≤ 5% | — |
+| 单文件行数 | ≤ 850（默认） | 存量走符号级棘轮；单变化轴深模块/生成代码禁机械拆分 |
+| 注释占比 | ≤ 5% | GoDoc 公共 API 注释除外 |
 | `TODO` / `FIXME` / `HACK` | = 0 | — |
 | 包发现方式 | `go list ./internal/...` 动态发现 | **禁手写固定包名单**（否则新包永久逃逸） |
 
@@ -87,7 +87,7 @@ func TestProvisionSessionsDDLParity(t *testing.T) { /* 解析 migrations → 对
 | 全局后代污染 | `no-scoped-global-descendant`（禁 scoped 块内写 `html.lite` 等全局后代） | 全局态进 `tokens.css` 或根级类 |
 | 抽屉硬切 | `drawer-collapse-requires-motion` | 保留过渡，尊重 `prefers-reduced-motion` |
 | O(N²) 与包体积 | 禁循环内 `lines.filter` / `new Map([...])`；清零孤儿 `.vue`；分包 gzip 预算 | `indexLinesByOrg`、原地写入、`safeAsyncComponent` 拆分 |
-| 文件与副作用膨胀 | 单文件 ≤ 800 行、≤ 4 `watch`、注释 ≤ 5% | 拆 composable / subcomponent，用 `computed` 或事件替代 `watch` |
+| 文件与副作用膨胀 | 单文件 ≤ 800 行（默认）、≤ 4 `watch`、实现注释 ≤ 5% | 按独立变化轴拆 composable / subcomponent（单轴优先内部提函数）；用 `computed` 或事件替代 `watch` |
 
 ### 2.2 `tsconfig.json`
 

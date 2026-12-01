@@ -5,7 +5,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const SKIP: &str = ".git .hg .svn node_modules dist build target coverage .venv venv __pycache__ .next .nuxt .tox .nox .pytest_cache .ruff_cache .mypy_cache .gradle .build outputs tmp test-results playwright-report .gocache";
+const SKIP: &str = ".git .hg .svn node_modules dist build target coverage .venv venv __pycache__ .next .nuxt .turbo .nx .svelte-kit .astro .cache storybook-static bazel-out bazel-bin bazel-testlogs .tox .nox .pytest_cache .ruff_cache .mypy_cache .gradle .build outputs tmp test-results playwright-report .gocache";
 
 pub fn manifest(name: &str) -> Option<&'static str> {
     Some(match name {
