@@ -1,120 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img" aria-label="六步一键改造闭环与改造前后对比">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 356" width="960" height="356" role="img" aria-label="一键六步改造闭环与 30 倍双引擎实测">
   <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11171A"/>
+      <stop offset="100%" stop-color="#182125"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2429"/>
+      <stop offset="100%" stop-color="#151D21"/>
+    </linearGradient>
+    <linearGradient id="rustbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4A8373"/>
+      <stop offset="100%" stop-color="#87C9B4"/>
+    </linearGradient>
     <style>
-      .title { font: 600 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1D2428; letter-spacing: 0.4px; }
-      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #636E72; }
-      .num { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #527E70; }
-      .step { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #1D2428; }
-      .en { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6C787C; }
-      .desc { font: 400 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #4E5A5E; }
-      .kpi-lbl { font: 500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #6A7478; }
-      .kpi-old { font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9A8F82; text-decoration: line-through; }
-      .kpi-new { font: 700 16px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #233136; }
-      .kpi-accent { font: 700 16px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #467365; }
-      .badge { font: 600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #B84A39; }
+      .eyebrow { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #7EB5A3; letter-spacing: 1.6px; }
+      .title { font: 600 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #F3EFE6; }
+      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #8E9DA1; }
+      .pill { font: 600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #F8D3C9; }
+      .num { font: 700 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #7EB5A3; letter-spacing: 0.6px; }
+      .num-red { font: 700 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #E27A62; letter-spacing: 0.6px; }
+      .step { font: 600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #F5F2EA; }
+      .desc { font: 400 11.2px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #93A3A7; }
+      .kpi-lbl { font: 500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #8E9DA1; }
+      .kpi-old { font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #69777B; text-decoration: line-through; }
+      .kpi-new { font: 700 16px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #87C9B4; }
+      .bar-lbl { font: 600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; fill: #D5D0C5; }
+      .bar-val { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #87C9B4; }
+      .bar-dim { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8E9DA1; }
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="919" height="299" rx="12" fill="#F7F4EE" stroke="#DDD6C8"/>
+  <rect x="0.5" y="0.5" width="959" height="355" rx="14" fill="url(#bg)" stroke="#263338"/>
 
-  <text x="36" y="36" class="title">一键六步改造闭环 · ONE-SHOT 6-PHASE LOOP</text>
-  <text x="36" y="54" class="sub">每步绑定硬退出条件，无负样本拦截自证不放行</text>
-  <text x="884" y="36" text-anchor="end" class="badge">Survey ──▶ Prune 闭环验真</text>
-  <line x1="36" y1="68" x2="884" y2="68" stroke="#E5DFD3"/>
+  <text x="36" y="34" class="eyebrow">ONE-SHOT 6-PHASE LOOP</text>
+  <text x="36" y="56" class="title">一键六步改造闭环</text>
+  <text x="36" y="74" class="sub">每步绑定硬性退出条件 — 无故意写错的负样本拦截自证绝不放行</text>
+  <rect x="782" y="24" width="142" height="28" rx="6" fill="#2A1D1B" stroke="#C84B31" stroke-opacity="0.7"/>
+  <text x="853" y="42" text-anchor="middle" class="pill">体检 → 闭环验真</text>
+  <line x1="36" y1="88" x2="924" y2="88" stroke="#263338"/>
 
-  <!-- 6 Phase Cards -->
-  <g transform="translate(36, 86)">
-    <!-- 01 -->
-    <rect x="0" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
-    <rect x="0" y="0" width="128" height="4" rx="2" fill="#233136"/>
+  <g transform="translate(36, 106)">
+    <rect x="0" y="0" width="134" height="94" rx="9" fill="url(#card)" stroke="#29383E"/>
+    <rect x="0" y="0" width="134" height="3.5" rx="2" fill="#4A8373"/>
     <text x="12" y="22" class="num">01 · SURVEY</text>
-    <text x="12" y="42" class="step">量化体检</text>
-    <text x="12" y="62" class="desc">调用图扫真假门禁</text>
-    <text x="12" y="78" class="desc">五维 0–100 摸底</text>
+    <text x="12" y="43" class="step">量化体检</text>
+    <text x="12" y="63" class="desc">调用图扫真假门禁</text>
+    <text x="12" y="80" class="desc">五维 0–100 摸底</text>
 
-    <!-- arrow -->
-    <line x1="129" y1="46" x2="141" y2="46" stroke="#527E70" stroke-width="1.5"/>
-    <polygon points="144,46 138,42 138,50" fill="#527E70"/>
+    <line x1="136" y1="47" x2="147" y2="47" stroke="#5E9484" stroke-width="1.5"/>
+    <polygon points="150,47 144,43 144,51" fill="#7EB5A3"/>
 
-    <!-- 02 -->
-    <rect x="144" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
-    <rect x="144" y="0" width="128" height="4" rx="2" fill="#324B4E"/>
-    <text x="156" y="22" class="num">02 · TRIAGE</text>
-    <text x="156" y="42" class="step">杠杆定级</text>
-    <text x="156" y="62" class="desc">按 L1→L4 排 ROI</text>
-    <text x="156" y="78" class="desc">严禁先堆散文文档</text>
+    <rect x="150" y="0" width="134" height="94" rx="9" fill="url(#card)" stroke="#29383E"/>
+    <rect x="150" y="0" width="134" height="3.5" rx="2" fill="#538D7C"/>
+    <text x="162" y="22" class="num">02 · TRIAGE</text>
+    <text x="162" y="43" class="step">杠杆定级</text>
+    <text x="162" y="63" class="desc">按 L1→L4 排 ROI</text>
+    <text x="162" y="80" class="desc">严禁先堆散文文档</text>
 
-    <line x1="273" y1="46" x2="285" y2="46" stroke="#527E70" stroke-width="1.5"/>
-    <polygon points="288,46 282,42 282,50" fill="#527E70"/>
+    <line x1="286" y1="47" x2="297" y2="47" stroke="#5E9484" stroke-width="1.5"/>
+    <polygon points="300,47 294,43 294,51" fill="#7EB5A3"/>
 
-    <!-- 03 -->
-    <rect x="288" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
-    <rect x="288" y="0" width="128" height="4" rx="2" fill="#467365"/>
-    <text x="300" y="22" class="num">03 · UNIFY</text>
-    <text x="300" y="42" class="step">统一门禁</text>
-    <text x="300" y="62" class="desc">本地 CI 单一入口</text>
-    <text x="300" y="78" class="desc">纸面门禁清零</text>
+    <rect x="300" y="0" width="134" height="94" rx="9" fill="url(#card)" stroke="#29383E"/>
+    <rect x="300" y="0" width="134" height="3.5" rx="2" fill="#5D9886"/>
+    <text x="312" y="22" class="num">03 · UNIFY</text>
+    <text x="312" y="43" class="step">统一门禁</text>
+    <text x="312" y="63" class="desc">本地 CI 单一入口</text>
+    <text x="312" y="80" class="desc">纸面门禁清零</text>
 
-    <line x1="417" y1="46" x2="429" y2="46" stroke="#527E70" stroke-width="1.5"/>
-    <polygon points="432,46 426,42 426,50" fill="#527E70"/>
+    <line x1="436" y1="47" x2="447" y2="47" stroke="#5E9484" stroke-width="1.5"/>
+    <polygon points="450,47 444,43 444,51" fill="#7EB5A3"/>
 
-    <!-- 04 -->
-    <rect x="432" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
-    <rect x="432" y="0" width="128" height="4" rx="2" fill="#5B8A72"/>
-    <text x="444" y="22" class="num">04 · HARDEN</text>
-    <text x="444" y="42" class="step">硬约束入码</text>
-    <text x="444" y="62" class="desc">AST / 严类型 / 棘轮</text>
-    <text x="444" y="78" class="desc">故意写错自证拦截</text>
+    <rect x="450" y="0" width="134" height="94" rx="9" fill="url(#card)" stroke="#29383E"/>
+    <rect x="450" y="0" width="134" height="3.5" rx="2" fill="#6AA896"/>
+    <text x="462" y="22" class="num">04 · HARDEN</text>
+    <text x="462" y="43" class="step">硬约束入码</text>
+    <text x="462" y="63" class="desc">AST / 严类型 / 棘轮</text>
+    <text x="462" y="80" class="desc">故意写错自证拦截</text>
 
-    <line x1="561" y1="46" x2="573" y2="46" stroke="#527E70" stroke-width="1.5"/>
-    <polygon points="576,46 570,42 570,50" fill="#527E70"/>
+    <line x1="586" y1="47" x2="597" y2="47" stroke="#5E9484" stroke-width="1.5"/>
+    <polygon points="600,47 594,43 594,51" fill="#7EB5A3"/>
 
-    <!-- 05 -->
-    <rect x="576" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#DDD6C8"/>
-    <rect x="576" y="0" width="128" height="4" rx="2" fill="#7D9E92"/>
-    <text x="588" y="22" class="num">05 · PROVE</text>
-    <text x="588" y="42" class="step">运行态自证</text>
-    <text x="588" y="62" class="desc">契约对账 · 竞态</text>
-    <text x="588" y="78" class="desc">隔离 E2E · 性能预算</text>
+    <rect x="600" y="0" width="134" height="94" rx="9" fill="url(#card)" stroke="#29383E"/>
+    <rect x="600" y="0" width="134" height="3.5" rx="2" fill="#79B8A5"/>
+    <text x="612" y="22" class="num">05 · PROVE</text>
+    <text x="612" y="43" class="step">运行态自证</text>
+    <text x="612" y="63" class="desc">契约对账 · 竞态</text>
+    <text x="612" y="80" class="desc">隔离 E2E · 性能预算</text>
 
-    <line x1="705" y1="46" x2="717" y2="46" stroke="#527E70" stroke-width="1.5"/>
-    <polygon points="720,46 714,42 714,50" fill="#527E70"/>
+    <line x1="736" y1="47" x2="747" y2="47" stroke="#C84B31" stroke-width="1.5"/>
+    <polygon points="750,47 744,43 744,51" fill="#E27A62"/>
 
-    <!-- 06 -->
-    <rect x="720" y="0" width="128" height="92" rx="8" fill="#FFFFFF" stroke="#B84A39" stroke-width="1.2"/>
-    <rect x="720" y="0" width="128" height="4" rx="2" fill="#B84A39"/>
-    <text x="732" y="22" class="num" fill="#B84A39">06 · PRUNE</text>
-    <text x="732" y="42" class="step">修剪留白</text>
-    <text x="732" y="62" class="desc">删已入码的文档</text>
-    <text x="732" y="78" class="desc">棘轮归零 · 复审出表</text>
+    <rect x="750" y="0" width="138" height="94" rx="9" fill="#1E1C1D" stroke="#C84B31" stroke-opacity="0.7"/>
+    <rect x="750" y="0" width="138" height="3.5" rx="2" fill="#C84B31"/>
+    <text x="762" y="22" class="num-red">06 · PRUNE</text>
+    <text x="762" y="43" class="step">修剪留白</text>
+    <text x="762" y="63" class="desc">删已入码的文档</text>
+    <text x="762" y="80" class="desc">棘轮归零 · 复审出表</text>
   </g>
 
-  <!-- Before -> After Metrics Strip -->
-  <line x1="36" y1="202" x2="884" y2="202" stroke="#E5DFD3"/>
-  <g transform="translate(36, 218)">
-    <rect x="0" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
-    <text x="14" y="22" class="kpi-lbl">纸面门禁 Paper Linters</text>
-    <text x="14" y="47" class="kpi-old">3</text>
-    <text x="34" y="47" class="kpi-accent">→ 0</text>
+  <line x1="36" y1="218" x2="924" y2="218" stroke="#263338"/>
+  <g transform="translate(36, 232)">
+    <rect x="0" y="0" width="168" height="54" rx="8" fill="#161F23" stroke="#243137"/>
+    <text x="14" y="20" class="kpi-lbl">纸面门禁 Paper Linters</text>
+    <text x="14" y="43" class="kpi-old">3</text>
+    <text x="34" y="43" class="kpi-new">→ 0</text>
 
-    <rect x="172" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
-    <text x="186" y="22" class="kpi-lbl">巨型文件 God Files</text>
-    <text x="186" y="47" class="kpi-old">12</text>
-    <text x="212" y="47" class="kpi-accent">→ 0</text>
+    <rect x="180" y="0" width="168" height="54" rx="8" fill="#161F23" stroke="#243137"/>
+    <text x="194" y="20" class="kpi-lbl">巨型文件 God Files</text>
+    <text x="194" y="43" class="kpi-old">12</text>
+    <text x="220" y="43" class="kpi-new">→ 0</text>
 
-    <rect x="344" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
-    <text x="358" y="22" class="kpi-lbl">逃生舱 / 裸调用</text>
-    <text x="358" y="47" class="kpi-old">47</text>
-    <text x="384" y="47" class="kpi-accent">→ 0</text>
+    <rect x="360" y="0" width="168" height="54" rx="8" fill="#161F23" stroke="#243137"/>
+    <text x="374" y="20" class="kpi-lbl">逃生舱 / 裸调用</text>
+    <text x="374" y="43" class="kpi-old">47</text>
+    <text x="400" y="43" class="kpi-new">→ 0</text>
 
-    <rect x="516" y="0" width="160" height="62" rx="8" fill="#EFECE4"/>
-    <text x="530" y="22" class="kpi-lbl">AGENTS.md 精简</text>
-    <text x="530" y="47" class="kpi-old">240</text>
-    <text x="564" y="47" class="kpi-new">→ 38 行</text>
+    <rect x="540" y="0" width="168" height="54" rx="8" fill="#161F23" stroke="#243137"/>
+    <text x="554" y="20" class="kpi-lbl">AGENTS.md 精简</text>
+    <text x="554" y="43" class="kpi-old">240</text>
+    <text x="588" y="43" class="kpi-new">→ 38 行</text>
 
-    <rect x="688" y="0" width="160" height="62" rx="8" fill="#233136"/>
-    <text x="702" y="22" class="kpi-lbl" fill="#B6C3C0">Agent Readiness</text>
-    <text x="702" y="47" class="kpi-old" fill="#8C9996">L1</text>
-    <text x="728" y="47" class="kpi-new" fill="#9BD1BC">→ L4 / L5</text>
+    <rect x="720" y="0" width="168" height="54" rx="8" fill="#1C2E2B" stroke="#4A8373"/>
+    <text x="734" y="20" class="kpi-lbl" fill="#A9CEC2">Agent Readiness</text>
+    <text x="734" y="43" class="kpi-old" fill="#7D968F">L1</text>
+    <text x="760" y="43" class="kpi-new">→ L4 / L5</text>
+  </g>
+
+  <g transform="translate(36, 302)">
+    <text x="0" y="14" class="bar-lbl">双引擎 10 万行实测</text>
+    <text x="0" y="34" class="bar-dim">零依赖 Python: 1,036 ms</text>
+    <rect x="196" y="24" width="464" height="10" rx="5" fill="#253237"/>
+    <text x="680" y="34" class="bar-val">Rust: 34.2 ms (30.3× 提速 · 100% 逐字节等价)</text>
+    <rect x="196" y="4" width="18" height="10" rx="5" fill="url(#rustbar)"/>
+    <text x="224" y="13" class="bar-val">34.2 ms</text>
   </g>
 </svg>

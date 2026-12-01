@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="./assets/hero-banner.jpg" alt="ai-native-garden — 从混沌乱码穿过精密门禁，化为有序深模块与留白园林" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.jpg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.jpg" />
+    <img src="./assets/hero-dark.jpg" alt="ai-native-garden — 从混沌乱码穿过汝窑天青门禁，化为有序深模块与留白园林" width="100%" />
+  </picture>
 </p>
 
 <h1 align="center">ai-native-garden</h1>
