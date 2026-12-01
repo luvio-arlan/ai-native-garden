@@ -1,78 +1,91 @@
 ---
 name: ai-native-garden
 description: >-
-  AI-Native 高信任研发与代码库园艺（Gardening the Codebase）工作流。融合 Lauren Tan (@poteto)
-  《All Code Is Slop (Except Mine)》的信任金字塔方法论与生产零容错工程实践。
-  在以下场景主动激活：评估或重构代码库的 AI 友好度、把 AGENTS.md/文档里的软性规范升级为
-  Lint/类型/架构/CI 硬约束、清理巨型文件与坏模式（Anti-patterns）、搭建确定性自动化验证闭环、
-  或处理同一类 AI 研发错误反复出现时。
+  Transform any codebase into an Agent-Friendly, extreme-performance, zero-slop engineering masterpiece.
+  Fuses Lauren Tan (@poteto) Trust Pyramid, Harness Engineering (OpenAI / Anthropic / Hashimoto / Stripe),
+  TigerStyle, Ousterhout Deep Modules, and Song-minimalist engineering aesthetics.
+  Activate when auditing or refactoring any repo for AI readiness, upgrading AGENTS.md prose into
+  lint/type/architecture/CI hard guardrails, eliminating god files/paper linters/hot-path bottlenecks,
+  building deterministic verification loops, or fixing any recurring AI coding mistake.
+  中英通用：用于任意项目的一键 AI 友好架构改造、代码库体检、工程洁癖治理、极致性能优化与确定性门禁建设。
+license: MIT
+compatibility: Requires Python 3.8+ for scripts/audit-slop.py (zero external dependencies).
+metadata:
+  author: luvio-arlan
+  version: "2.0.0"
 ---
 
-# AI-Native 代码库园艺与高信任研发（ai-native-garden）
+# ai-native-garden · AI 时代的代码库园艺
 
-> 核心信条：**能用代码硬性拦截的绝不靠人工记忆；测试入闸代替文档堆字；不要自动化一条坏掉的内循环。**
+> **Your codebase is the prompt.** 代码库，是 Agent 唯一认真读的 Prompt。
+> 删一行文档，加一道门禁；让错误**写不出、编不过、测不过**。**少即是信。**
 
-## 1. 信任金字塔（投入优先级由底向上）
+## 1. 六法 · Six Engineering Laws
 
-每当要提升 AI 产出质量、或修复一类重复出现的研发问题时，**强制按以下顺序选择手段（越靠前杠杆越高，禁止跳级直接堆文档）**：
+| 法则 | 原则 | 机器强制手段 | 验收指标 |
+|---|---|---|---|
+| **一 · 删繁就简** | **Singular Deep Primitive** | 易错原语全仓只留唯一安全封装；按独立变化决策拆深模块，不拆浅层碎片 | 裸调用 = 0 |
+| **二 · 留白清净** | **Context Budget & Hygiene** | 守上下文预算（单文件 ≤ 800 行、目录 ≤ 20 文件、注释 ≤ 5%）；清死代码，棘轮归 `{}` | 棘轮 = `{}` |
+| **三 · 克制入码** | **Code over Prose** | 同错二犯必升 L1–L3；Error-Driven 报错自带修复路径；规则入码即删对应文档 | `AGENTS.md` 60 秒读完 |
+| **四 · 器以载道** | **Single Blocking Gate** | 本地、CI、发版共用唯一入口；成功静默、失败详尽；零 silent skip、零纸面门禁 | Paper Linter = 0 |
+| **五 · 疾如风徐如林** | **Bounded & Measured Speed** | 外部边界全设上限（输入/并发/重试/带取消超时）；热路径设查询/分配/体积预算并双跑等价 | 越界必拒，预算必检 |
+| **六 · 素雅百川** | **Semantic Aesthetics & Polyglot** | UI 零魔数（语义令牌、明暗成对、克制留白）；方法论语言无关，兼容并包，一页适配新栈 | 魔数 = 0，新栈 ≤ 1 页 |
 
-1. **L1 · 架构边界与 API 设计（让错误“写不出来”）**
-   - 收敛高歧义/易误用原语（如前端 `watch`/`useEffect`、裸 `defineAsyncComponent`、裸 `fetch`；后端导出的 `Service.DB`、跨层裸 SQL），只暴露单一安全封装。
-   - 按业务界限上下文拆包与单向依赖 DAG，消除巨型上帝文件与平面大杂烩包。
-2. **L2 · 静态分析、Lint 与严格类型（让错误“编不过去”）**
-   - 任何被纠正 **≥ 2 次** 的问题，必须固化为确定性 Lint / 编译器 / 依赖图规则。
-   - 报错信息采用 **Error-Driven** 写法：明确指出“为什么禁止 + 应该改用哪个封装/文件路径”，让 Agent 读报错一次修对。
-3. **L3 · 确定性验证闭环与不变量（让错误“测不过去”）**
-   - 单一门禁真源（本地快检、CI、发版脚本共用同一套检查，严禁静默 skip 数据库/核心集成测试）。
-   - 跨端重复算法/DTO 必须配共享 Golden Fixture 对账或代码生成漂移检查；聚合性能优化必配双跑等价性单测（Differential Equivalence）。
-4. **L4 · 极简规则文档与产物审验（仅兜底前 3 层无法表达的流程）**
-   - 全仓保持单一 AI 规则入口（`AGENTS.md`），严禁多份规则副本。
-   - 一旦某条规范已由 L1–L3 强制执行，**立刻从 `AGENTS.md` 删除对应说教文字**，保持入口短小精悍。
+## 2. 信任金字塔（由底向上，禁止跳级堆文档）
 
-## 2. 标准执行工作流（4 步闭环）
+1. **L1 · 架构与 API 边界（写不出）**：收窄导出面、单向依赖 DAG、深模块藏复杂度、外部边界有界。
+2. **L2 · 静态分析与严格类型（编不过）**：原生 AST 守卫 / 极速 Linter / 严格类型，报错写明「为何禁 + 改用何处」。
+3. **L3 · 确定性验证与运行闭环（测不过）**：统一门禁、零 skip、Golden Parity / 契约漂移 / 差分等价 / 隔离 E2E。
+4. **L4 · 极简规则入口（仅兜底）**：全仓唯一 `AGENTS.md` 作为地图与门禁索引，绝不复制多份规则副本。
 
-### Step 1 · 量化体检（先拿证据，不凭直觉重构）
+## 3. 一键彻底改造协议（One-Shot 6-Phase Loop）
 
-对目标仓库运行自带体检脚本（只读、零依赖）：
+对**任意技术栈、任意规模仓库**按序执行；未达退出条件不得进入下一阶段：
 
-```sh
-python3 ./scripts/audit-slop.py <repo-root>
-```
+1. **Survey · 量化体检**
+   - 运行本 Skill 目录自带零依赖审计脚本（先定位本 `SKILL.md` 同级 `scripts/audit-slop.py`）：
+     ```sh
+     python3 "<skill-dir>/scripts/audit-slop.py" "<repo-root>" --format md
+     ```
+   - 如需建立防回退基线，加 `--write-baseline .garden-baseline.json`（只读审计不执行目标代码）。
+   - **退出条件**：获得五维 Readiness 评分（L1–L5）、瓶颈维度、Paper Linter 与高危热区清单。
+2. **Triage · 杠杆定级**
+   - 选出最高杠杆缺陷，按「瓶颈能力 → 对应法则 → L1→L4 层级 → ROI」排定 P0 / P1 / P2；严禁先写文档。
+   - **退出条件**：明确本次落地的最小高价值闭环清单（每项绑定可验证指标）。
+3. **Unify · 统一门禁**
+   - 建立本地与 CI 共用的唯一阻塞门禁脚本（如 `scripts/verify.sh`）；所有纸面门禁要么真接入阻塞执行，要么删除。
+   - 清理 `continue-on-error`、`|| true`、手工测试白名单与静默 skip。
+   - **退出条件**：单一门禁全绿、零 skip、Paper Linter = 0。
+4. **Harden · 硬约束入码**
+   - 按技术栈读取对应适配器，落地 L1 封装 / 依赖边界与 L2 静态规则（含 Error-Driven 报错文案）。
+   - 存量债务用符号级 Ratchet 锁基线只降不升；性能改造必立确定性预算并跑差分等价测试。
+   - **退出条件（负样本自证）**：故意构造违规代码，确认门禁以预期报错文案拦截，随后还原。
+5. **Prove · 运行态闭环**
+   - 补齐跨端 Golden Parity / DTO 契约漂移检查、边界/并发测试（`-race`/property-based）及隔离一键 E2E。
+   - 产出同 revision 验证证据，确认 Agent 能在干净环境中自主复现并证明通过。
+   - **退出条件**：全量门禁与运行态验证全绿。
+6. **Prune · 修剪留白**
+   - 凡已被 L1–L3 拦截的条款，立即从 `AGENTS.md` 删除；下调或清空棘轮至 `{}`；删死代码与多余规则副本。
+   - 重新运行 `audit-slop.py` 对照初始基线，确认 `git status` 洁净无敏感/临时文件。
+   - **退出条件**：Readiness 评分与关键指标全面改善，无新增债务。
 
-重点识别五类高风险信号：
-- **纸面门禁（Paper Linters）与验证断层**：配置文件存在（如 `.golangci.yml`）却从未被 CI/脚本调用；测试或脚本用手工白名单正则遗漏新包；`-race` 跳过核心用例层（`app`/`service`）；Gate 2 只比对历史 `HEAD` 而漏查工作区未提交/未跟踪迁移；默认跳过集成测试。
-- **上下文污染**：单文件 > 800 行、单包扁平堆砌数十个无关文件、巨型结构体/组件、未被引用的孤儿组件。
-- **硬约束真空**：存在 `as any`/`as never`/`@ts-ignore`、未净化 `v-html`、静默 `_ = json.Unmarshal/Exec`、HTTP `Body.Close` 遗漏、同函数多次 `Query` 仅关闭一次。
-- **UI 令牌与性能退化**：硬编码 `z-index >= 50` 导致嵌套弹窗反压、深色模式 `--ink` 配白字失效、复用巨型 scoped CSS 导致懒加载分包体积倍增、`beforeunload` 漏接版本检查脏守卫。
-- **软规则漂移**：`AGENTS.md` 写了禁令但代码中已有违例、棘轮白名单长期不清零。
+## 4. 按需深读路由（Progressive Disclosure）
 
-### Step 2 · 纠错升级决策（把坏模式转化为硬约束）
+仅在需要对应细节时读取本 Skill 同级 `references/`：
 
-对照 [trust-pyramid-playbook.md](./references/trust-pyramid-playbook.md) 执行升级：
-- 发现新坏模式时，**绝不只修当前一处**，必须同步补齐对应的 L1/L2/L3 守卫（见 [go-vue-guardrails.md](./references/go-vue-guardrails.md) 高频隐藏 Bug 映射表）。
-- 面对历史存量债务，采用 **Ratchet（棘轮）策略**渐进清零：新代码 100% 严格拦截，旧文件逐个拆解并最终把棘轮对象清空为 `{}`。
-- 彻底清理“纸面门禁”（删掉无人调用的空壳配置或接入默认门禁）与“借口式注释”（能用命名、类型或 Lint 表达的直接删注释并上规则）。
+- 决策树、报错文案、棘轮清零与 `AGENTS.md` 瘦身 → [references/playbook.md](./references/playbook.md)
+- 深模块、TigerStyle 有界设计、极致性能预算与宋韵 UI 令牌 → [references/architecture-and-performance.md](./references/architecture-and-performance.md)
+- 五维 0–100 评分细则、L1–L5 门槛与 CI 证据规范 → [references/readiness-rubric.md](./references/readiness-rubric.md)
+- 技术栈硬约束适配器：
+  - Go + Vue 3 / TS + MySQL + Playwright → [references/stacks/go-vue.md](./references/stacks/go-vue.md)
+  - TypeScript / React / Next.js / Node → [references/stacks/typescript-react.md](./references/stacks/typescript-react.md)
+  - Python (`ruff` / `pyright` / `pytest` / `asyncio`) → [references/stacks/python.md](./references/stacks/python.md)
+  - Rust (`clippy` / `cargo-deny` / `proptest`) → [references/stacks/rust.md](./references/stacks/rust.md)
+  - 其他栈（Java / Swift / C++ 等）：沿用六法与统一门禁模板，以该栈原生编译器 + AST/Lint 落 L1–L3。
 
-### Step 3 · 技术栈硬约束落地
+## 5. 不可妥协红线 & 交付验收
 
-若项目为 **Go + Vue 3 / TypeScript + MySQL + Playwright**（或类似前后端分离架构），按需查阅即用模板：
-- [go-vue-guardrails.md](./references/go-vue-guardrails.md)
-
-优先按 ROI 排序推进：
-1. **P0（半天–2 天）**：统一单一门禁入口（零 skip、零正则漏测）→ 补齐前后端极速 Linter 与架构边界规则 → 堵住跨层穿透。
-2. **P1（3–5 天）**：跨语言/跨端契约单一真源（Golden Parity / 类型生成漂移检测）→ 隔离化一键 E2E 验证脚本。
-3. **P2（渐进园艺）**：提纯共享领域层、按职责拆解上帝组件与扁平大包、收口 SQL 访问层、持续给 `AGENTS.md` 瘦身。
-
-### Step 4 · 闭环验证与交付验收
-
-每次落地任意一项改造，必须完成全部验收才算交付：
-1. 故意构造一条违规代码，**正向验证新规则/门禁确实报错且报错文案清晰可自修**，然后还原。
-2. 跑通仓库唯一质量门禁（含类型检查、Linter、零 skip 测试、构建），确认耗时受控且全绿。
-3. 核对 `git status`：无敏感文件、无临时脚本、无多余规则副本；若某条文档规则已升级为代码拦截，同步精简 `AGENTS.md`。
-
-## 3. 不可妥协的工程红线
-
-- **严禁以文档代门禁**：不允许只往 `AGENTS.md` 加一段提醒来“解决”重复出现的 Bug。
-- **严禁静默降级验证**：禁止缺少依赖时 silent skip 核心测试，禁止用手工白名单正则过滤核心测试集。
-- **严禁破坏性升级与脏交付**：数据库迁移坚持只扩不缩（支持单换代码回滚）；敏感配置、真实数据、临时产物绝不进版本库。
-- **严禁边扩债边自动化**：核心内循环（单测 + 静态检查 + 构建）未达到快速且可信之前，不盲目放大无人值守自动化范围。
+- **严禁以文档代门禁**：同错出现第二次，必须落入 L1/L2/L3。
+- **严禁纸面门禁与静默降级**：未接 CI 的配置视为不存在；缺依赖或失败必须显式报错。
+- **严禁无证交付**：无「负样本拦截记录 + 唯一门禁全绿 + Before/After 指标表」不算完成。
+- **严禁脏交付与破坏性迁移**：不提交密钥/快照/临时脚本/多余规则副本；数据库迁移只扩不缩。

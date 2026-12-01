@@ -1,0 +1,302 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_SLUG="luvio-arlan/ai-native-garden"
+REPO_URL="https://github.com/${REPO_SLUG}.git"
+SKILL_NAME="ai-native-garden"
+
+MODE="global"
+PROJECT_DIR="."
+AGENTS="auto"
+USE_LINK=0
+DRY_RUN=0
+UNINSTALL=0
+SOURCE_DIR=""
+TMP_DIR=""
+
+usage() {
+  cat <<'EOF'
+ai-native-garden · Universal One-Click Agent Skill Installer
+
+Usage:
+  ./install.sh [options]
+  curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh -s -- --all
+
+Options:
+  --agent <list>   Comma-separated targets: auto (default), all,
+                   antigravity, agents, claude, codex, cursor, opencode,
+                   windsurf, cline, roo, kiro
+  --all            Install to every supported agent directory
+  --project [dir]  Install into project-local skill directories (default: .)
+  --link           Symlink from local checkout instead of copying (dev mode)
+  --uninstall      Remove installed ai-native-garden skill from selected targets
+  --dry-run        Print planned actions without changing files
+  -h, --help       Show this help
+EOF
+}
+
+cleanup() {
+  if [ -n "${TMP_DIR}" ] && [ -d "${TMP_DIR}" ]; then
+    rm -rf "${TMP_DIR}"
+  fi
+}
+trap cleanup EXIT INT TERM
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --agent)
+      [ "$#" -ge 2 ] || { echo "Error: --agent requires a value" >&2; exit 2; }
+      AGENTS="$2"
+      shift 2
+      ;;
+    --all)
+      AGENTS="all"
+      shift
+      ;;
+    --project)
+      MODE="project"
+      if [ "$#" -ge 2 ] && [ "${2#-}" = "$2" ]; then
+        PROJECT_DIR="$2"
+        shift 2
+      else
+        shift
+      fi
+      ;;
+    --link)
+      USE_LINK=1
+      shift
+      ;;
+    --uninstall)
+      UNINSTALL=1
+      shift
+      ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+resolve_source() {
+  script_path="${0:-}"
+  if [ -n "${script_path}" ] && [ -f "${script_path}" ]; then
+    script_dir="$(CDPATH= cd -- "$(dirname -- "${script_path}")" && pwd)"
+    if [ -f "${script_dir}/SKILL.md" ] && [ -d "${script_dir}/scripts" ]; then
+      SOURCE_DIR="${script_dir}"
+      return
+    fi
+  fi
+
+  if [ -f "./SKILL.md" ] && [ -d "./scripts" ]; then
+    SOURCE_DIR="$(pwd)"
+    return
+  fi
+
+  if [ "${USE_LINK}" -eq 1 ]; then
+    echo "Error: --link requires running inside a local ai-native-garden checkout" >&2
+    exit 2
+  fi
+
+  if [ "${DRY_RUN}" -eq 1 ]; then
+    SOURCE_DIR="<remote:${REPO_SLUG}>"
+    return
+  fi
+
+  TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ai-native-garden.XXXXXX")"
+  if command -v git >/dev/null 2>&1; then
+    git clone --depth 1 --quiet "${REPO_URL}" "${TMP_DIR}/repo"
+    SOURCE_DIR="${TMP_DIR}/repo"
+  elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    curl -fsSL "https://github.com/${REPO_SLUG}/archive/refs/heads/main.tar.gz" | tar -xz -C "${TMP_DIR}"
+    SOURCE_DIR="${TMP_DIR}/${SKILL_NAME}-main"
+  else
+    echo "Error: git or curl+tar is required to fetch ${REPO_SLUG}" >&2
+    exit 2
+  fi
+}
+
+global_dir_for() {
+  case "$1" in
+    antigravity) printf '%s\n' "${HOME}/.gemini/config/skills" ;;
+    agents)      printf '%s\n' "${HOME}/.agents/skills" ;;
+    claude)      printf '%s\n' "${HOME}/.claude/skills" ;;
+    codex)       printf '%s\n' "${HOME}/.codex/skills" ;;
+    cursor)      printf '%s\n' "${HOME}/.cursor/skills" ;;
+    opencode)    printf '%s\n' "${HOME}/.config/opencode/skills" ;;
+    windsurf)    printf '%s\n' "${HOME}/.codeium/windsurf/skills" ;;
+    cline)       printf '%s\n' "${HOME}/.cline/skills" ;;
+    roo)         printf '%s\n' "${HOME}/.roo/skills" ;;
+    kiro)        printf '%s\n' "${HOME}/.kiro/skills" ;;
+    *)           return 1 ;;
+  esac
+}
+
+project_dir_for() {
+  base="$2"
+  case "$1" in
+    antigravity) printf '%s\n' "${base}/.gemini/skills" ;;
+    agents)      printf '%s\n' "${base}/.agents/skills" ;;
+    claude)      printf '%s\n' "${base}/.claude/skills" ;;
+    codex)       printf '%s\n' "${base}/.codex/skills" ;;
+    cursor)      printf '%s\n' "${base}/.cursor/skills" ;;
+    opencode)    printf '%s\n' "${base}/.opencode/skills" ;;
+    windsurf)    printf '%s\n' "${base}/.windsurf/skills" ;;
+    cline)       printf '%s\n' "${base}/.cline/skills" ;;
+    roo)         printf '%s\n' "${base}/.roo/skills" ;;
+    kiro)        printf '%s\n' "${base}/.kiro/skills" ;;
+    *)           return 1 ;;
+  esac
+}
+
+agent_detected() {
+  a="$1"
+  if [ "${MODE}" = "project" ]; then
+    d="$(project_dir_for "${a}" "${PROJECT_DIR}")"
+    p="$(dirname "${d}")"
+    [ "${a}" = "agents" ] || [ -d "${d}" ] || [ -d "${p}" ]
+    return
+  fi
+
+  d="$(global_dir_for "${a}")"
+  p="$(dirname "${d}")"
+  if [ -d "${d}" ] || [ -d "${p}" ]; then
+    return 0
+  fi
+  case "${a}" in
+    antigravity) [ -d "${HOME}/.gemini/antigravity" ] ;;
+    opencode)    [ -d "/Applications/OpenCode.app" ] || command -v opencode >/dev/null 2>&1 ;;
+    claude)      command -v claude >/dev/null 2>&1 ;;
+    codex)       command -v codex >/dev/null 2>&1 ;;
+    cursor)      [ -d "/Applications/Cursor.app" ] || command -v cursor >/dev/null 2>&1 ;;
+    *)           return 1 ;;
+  esac
+}
+
+ALL_AGENTS="antigravity agents claude codex cursor opencode windsurf cline roo kiro"
+
+select_targets() {
+  if [ "${AGENTS}" = "all" ]; then
+    printf '%s\n' "${ALL_AGENTS}"
+    return
+  fi
+
+  if [ "${AGENTS}" = "auto" ]; then
+    found=""
+    for a in ${ALL_AGENTS}; do
+      if agent_detected "${a}"; then
+        found="${found} ${a}"
+      fi
+    done
+    if [ -z "${found}" ]; then
+      found="agents"
+    fi
+    printf '%s\n' "${found# }"
+    return
+  fi
+
+  parsed="$(printf '%s' "${AGENTS}" | tr ',' ' ')"
+  for a in ${parsed}; do
+    if ! global_dir_for "${a}" >/dev/null 2>&1; then
+      echo "Error: unknown agent '${a}'. Valid: ${ALL_AGENTS}" >&2
+      exit 2
+    fi
+  done
+  printf '%s\n' "${parsed}"
+}
+
+copy_payload() {
+  dest="$1"
+  rm -rf "${dest}"
+  mkdir -p "${dest}"
+  cp "${SOURCE_DIR}/SKILL.md" "${dest}/SKILL.md"
+  [ -f "${SOURCE_DIR}/LICENSE" ] && cp "${SOURCE_DIR}/LICENSE" "${dest}/LICENSE"
+  if [ -d "${SOURCE_DIR}/references" ]; then
+    cp -R "${SOURCE_DIR}/references" "${dest}/references"
+  fi
+  if [ -d "${SOURCE_DIR}/scripts" ]; then
+    mkdir -p "${dest}/scripts"
+    cp "${SOURCE_DIR}/scripts/audit-slop.py" "${dest}/scripts/audit-slop.py"
+    if [ -d "${SOURCE_DIR}/scripts/garden_audit" ]; then
+      cp -R "${SOURCE_DIR}/scripts/garden_audit" "${dest}/scripts/garden_audit"
+    fi
+    find "${dest}/scripts" -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    find "${dest}/scripts" -type f -name "*.pyc" -delete 2>/dev/null || true
+    chmod +x "${dest}/scripts/audit-slop.py"
+  fi
+}
+
+install_one() {
+  agent="$1"
+  if [ "${MODE}" = "project" ]; then
+    base_dir="$(project_dir_for "${agent}" "${PROJECT_DIR}")"
+  else
+    base_dir="$(global_dir_for "${agent}")"
+  fi
+  dest="${base_dir}/${SKILL_NAME}"
+
+  if [ "${UNINSTALL}" -eq 1 ]; then
+    if [ "${DRY_RUN}" -eq 1 ]; then
+      printf '[dry-run] remove %s (%s)\n' "${dest}" "${agent}"
+    elif [ -e "${dest}" ] || [ -L "${dest}" ]; then
+      rm -rf "${dest}"
+      printf '  removed  %-12s %s\n' "${agent}" "${dest}"
+    else
+      printf '  absent   %-12s %s\n' "${agent}" "${dest}"
+    fi
+    return
+  fi
+
+  if [ "${DRY_RUN}" -eq 1 ]; then
+    action="copy"
+    [ "${USE_LINK}" -eq 1 ] && action="link"
+    printf '[dry-run] %s %-12s -> %s\n' "${action}" "${agent}" "${dest}"
+    return
+  fi
+
+  mkdir -p "${base_dir}"
+  if [ "${USE_LINK}" -eq 1 ]; then
+    rm -rf "${dest}"
+    ln -s "${SOURCE_DIR}" "${dest}"
+    printf '  linked   %-12s %s -> %s\n' "${agent}" "${dest}" "${SOURCE_DIR}"
+  else
+    copy_payload "${dest}"
+    printf '  installed %-11s %s\n' "${agent}" "${dest}"
+  fi
+}
+
+main() {
+  if [ "${UNINSTALL}" -eq 0 ]; then
+    resolve_source
+  fi
+  targets="$(select_targets)"
+
+  if [ "${UNINSTALL}" -eq 1 ]; then
+    printf 'ai-native-garden · Uninstalling (%s)\n' "${MODE}"
+  else
+    printf 'ai-native-garden · Installing (%s) from %s\n' "${MODE}" "${SOURCE_DIR}"
+  fi
+
+  count=0
+  for agent in ${targets}; do
+    install_one "${agent}"
+    count=$((count + 1))
+  done
+
+  if [ "${UNINSTALL}" -eq 0 ] && [ "${DRY_RUN}" -eq 0 ]; then
+    printf '\nDone (%s target(s)). Trigger in any agent:\n' "${count}"
+    printf '  "用 ai-native-garden 体检并改造这个仓库"\n'
+    printf '  "Audit and garden this repository with ai-native-garden"\n'
+  fi
+}
+
+main
