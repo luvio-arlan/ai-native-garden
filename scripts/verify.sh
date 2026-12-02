@@ -7,9 +7,10 @@ cd "${ROOT}"
 sh -n install.sh
 sh -n scripts/verify.sh
 
-python3 -m py_compile scripts/audit-slop.py scripts/garden_audit/*.py tests/test_*.py
+python3 -B -m py_compile scripts/audit-slop.py scripts/garden_audit/*.py hooks/garden_hook.py tools/render_hosts.py tests/test_*.py
+python3 -B tools/render_hosts.py --check
 
-if command -v cargo >/dev/null 2>&1; then
+if [ "${GARDEN_SKIP_RUST:-0}" != "1" ]; then
   cd rust
   cargo clippy --all-targets -- -D warnings
   cargo test

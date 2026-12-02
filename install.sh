@@ -4,6 +4,8 @@ set -eu
 REPO_SLUG="luvio-arlan/ai-native-garden"
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 SKILL_NAME="ai-native-garden"
+SATELLITES="garden-review garden-audit garden-transform"
+VERSION="4.0.0"
 
 MODE="global"
 PROJECT_DIR="."
@@ -27,7 +29,7 @@ Usage:
 
 Options:
   --agent <list>   Comma-separated targets: auto (default), all,
-                   antigravity, agents, claude, codex, cursor, opencode,
+                   antigravity, agents, claude, codex, cursor, gemini, opencode,
                    windsurf, cline, roo, kiro
   --all            Install to every supported agent directory
   --with-rust      Also install native Rust accelerator `garden-audit` into ~/.local/bin
@@ -139,6 +141,7 @@ global_dir_for() {
     claude)      printf '%s\n' "${HOME}/.claude/skills" ;;
     codex)       printf '%s\n' "${HOME}/.codex/skills" ;;
     cursor)      printf '%s\n' "${HOME}/.cursor/skills" ;;
+    gemini)      printf '%s\n' "${HOME}/.gemini/skills" ;;
     opencode)    printf '%s\n' "${HOME}/.config/opencode/skills" ;;
     windsurf)    printf '%s\n' "${HOME}/.codeium/windsurf/skills" ;;
     cline)       printf '%s\n' "${HOME}/.cline/skills" ;;
@@ -156,6 +159,7 @@ project_dir_for() {
     claude)      printf '%s\n' "${base}/.claude/skills" ;;
     codex)       printf '%s\n' "${base}/.codex/skills" ;;
     cursor)      printf '%s\n' "${base}/.cursor/skills" ;;
+    gemini)      printf '%s\n' "${base}/.gemini/skills" ;;
     opencode)    printf '%s\n' "${base}/.opencode/skills" ;;
     windsurf)    printf '%s\n' "${base}/.windsurf/skills" ;;
     cline)       printf '%s\n' "${base}/.cline/skills" ;;
@@ -181,6 +185,7 @@ agent_detected() {
   fi
   case "${a}" in
     antigravity) [ -d "${HOME}/.gemini/antigravity" ] ;;
+    gemini)      command -v gemini >/dev/null 2>&1 ;;
     opencode)    [ -d "/Applications/OpenCode.app" ] || command -v opencode >/dev/null 2>&1 ;;
     claude)      command -v claude >/dev/null 2>&1 ;;
     codex)       command -v codex >/dev/null 2>&1 ;;
@@ -189,7 +194,7 @@ agent_detected() {
   esac
 }
 
-ALL_AGENTS="antigravity agents claude codex cursor opencode windsurf cline roo kiro"
+ALL_AGENTS="antigravity agents claude codex cursor gemini opencode windsurf cline roo kiro"
 
 select_targets() {
   if [ "${AGENTS}" = "all" ]; then
@@ -240,6 +245,69 @@ copy_payload() {
     find "${dest}/scripts" -type f -name "*.pyc" -delete 2>/dev/null || true
     chmod +x "${dest}/scripts/audit-slop.py"
   fi
+  if [ -f "${SOURCE_DIR}/hooks/garden_hook.py" ]; then
+    mkdir -p "${dest}/hooks"
+    cp "${SOURCE_DIR}/hooks/garden_hook.py" "${dest}/hooks/garden_hook.py"
+    chmod +x "${dest}/hooks/garden_hook.py"
+  fi
+}
+
+is_managed_satellite() {
+  sat_dest="$1"
+  sat="$2"
+  if [ -f "${sat_dest}/.garden-managed" ]; then
+    return 0
+  fi
+  if [ -L "${sat_dest}" ]; then
+    target="$(readlink "${sat_dest}" 2>/dev/null || true)"
+    case "${target}" in
+      *"/skills/${sat}"|*"ai-native-garden"*) return 0 ;;
+    esac
+  fi
+  return 1
+}
+
+install_satellites() {
+  base_dir="$1"
+  agent="$2"
+  for sat in ${SATELLITES}; do
+    sat_dest="${base_dir}/${sat}"
+    if [ "${UNINSTALL}" -eq 1 ]; then
+      if [ "${DRY_RUN}" -eq 1 ]; then
+        printf '[dry-run] remove %s (%s)\n' "${sat_dest}" "${agent}"
+      elif [ -e "${sat_dest}" ] || [ -L "${sat_dest}" ]; then
+        if is_managed_satellite "${sat_dest}" "${sat}"; then
+          rm -rf "${sat_dest}"
+        else
+          printf '  preserved %-11s %s (not managed by ai-native-garden)\n' "${agent}" "${sat_dest}" >&2
+        fi
+      fi
+      continue
+    fi
+    sat_src="${SOURCE_DIR}/skills/${sat}"
+    if [ "${DRY_RUN}" -eq 1 ]; then
+      action="copy"
+      [ "${USE_LINK}" -eq 1 ] && action="link"
+      printf '[dry-run] %s %-12s -> %s\n' "${action}" "${agent}" "${sat_dest}"
+      continue
+    fi
+    if [ -f "${sat_src}/SKILL.md" ]; then
+      if [ -e "${sat_dest}" ] || [ -L "${sat_dest}" ]; then
+        if ! is_managed_satellite "${sat_dest}" "${sat}"; then
+          printf '  preserved %-11s %s (existing unmanaged directory)\n' "${agent}" "${sat_dest}" >&2
+          continue
+        fi
+        rm -rf "${sat_dest}"
+      fi
+      if [ "${USE_LINK}" -eq 1 ]; then
+        ln -s "${sat_src}" "${sat_dest}"
+      else
+        mkdir -p "${sat_dest}"
+        cp "${sat_src}/SKILL.md" "${sat_dest}/SKILL.md"
+        printf 'ai-native-garden %s\n' "${VERSION}" > "${sat_dest}/.garden-managed"
+      fi
+    fi
+  done
 }
 
 install_one() {
@@ -260,6 +328,7 @@ install_one() {
     else
       printf '  absent   %-12s %s\n' "${agent}" "${dest}"
     fi
+    install_satellites "${base_dir}" "${agent}"
     return
   fi
 
@@ -267,6 +336,7 @@ install_one() {
     action="copy"
     [ "${USE_LINK}" -eq 1 ] && action="link"
     printf '[dry-run] %s %-12s -> %s\n' "${action}" "${agent}" "${dest}"
+    install_satellites "${base_dir}" "${agent}"
     return
   fi
 
@@ -279,6 +349,7 @@ install_one() {
     copy_payload "${dest}"
     printf '  installed %-11s %s\n' "${agent}" "${dest}"
   fi
+  install_satellites "${base_dir}" "${agent}"
 }
 
 rust_target() {
@@ -291,6 +362,21 @@ rust_target() {
     Linux:aarch64|Linux:arm64)   printf 'aarch64-unknown-linux-gnu\n' ;;
     *)                           return 1 ;;
   esac
+}
+
+verify_sha256() {
+  archive="$1"
+  sumfile="$2"
+  expected="$(awk '{print $1}' "${sumfile}" 2>/dev/null || true)"
+  [ -n "${expected}" ] || return 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual="$(sha256sum "${archive}" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    actual="$(shasum -a 256 "${archive}" | awk '{print $1}')"
+  else
+    return 1
+  fi
+  [ "${actual}" = "${expected}" ]
 }
 
 install_rust_binary() {
@@ -315,20 +401,29 @@ install_rust_binary() {
   mkdir -p "${BIN_DIR}"
   local_bin="${SOURCE_DIR}/rust/target/release/garden-audit"
   if [ -x "${local_bin}" ]; then
-    cp "${local_bin}" "${bin_dest}"
-    chmod +x "${bin_dest}"
+    cp "${local_bin}" "${bin_dest}.tmp"
+    chmod +x "${bin_dest}.tmp"
+    mv "${bin_dest}.tmp" "${bin_dest}"
     printf '  installed %-11s %s (local build)\n' "rust-bin" "${bin_dest}"
     return
   fi
 
   if target="$(rust_target)" && command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    tag="${GARDEN_RELEASE_TAG:-v${VERSION}}"
     dl_dir="$(mktemp -d "${TMPDIR:-/tmp}/garden-bin.XXXXXX")"
-    url="https://github.com/${REPO_SLUG}/releases/latest/download/garden-audit-${target}.tar.gz"
-    if curl -fsSL "${url}" | tar -xz -C "${dl_dir}" 2>/dev/null && [ -f "${dl_dir}/garden-audit" ]; then
-      cp "${dl_dir}/garden-audit" "${bin_dest}"
-      chmod +x "${bin_dest}"
+    base_url="https://github.com/${REPO_SLUG}/releases/download/${tag}"
+    archive="${dl_dir}/garden-audit-${target}.tar.gz"
+    sumfile="${archive}.sha256"
+    if curl -fsSL "${base_url}/garden-audit-${target}.tar.gz" -o "${archive}" 2>/dev/null \
+      && curl -fsSL "${base_url}/garden-audit-${target}.tar.gz.sha256" -o "${sumfile}" 2>/dev/null \
+      && verify_sha256 "${archive}" "${sumfile}" \
+      && tar -xzf "${archive}" -C "${dl_dir}" 2>/dev/null \
+      && [ -f "${dl_dir}/garden-audit" ]; then
+      cp "${dl_dir}/garden-audit" "${bin_dest}.tmp"
+      chmod +x "${bin_dest}.tmp"
+      mv "${bin_dest}.tmp" "${bin_dest}"
       rm -rf "${dl_dir}"
-      printf '  installed %-11s %s (%s)\n' "rust-bin" "${bin_dest}" "${target}"
+      printf '  installed %-11s %s (%s %s verified)\n' "rust-bin" "${bin_dest}" "${target}" "${tag}"
       return
     fi
     rm -rf "${dl_dir}"
@@ -336,13 +431,14 @@ install_rust_binary() {
 
   if [ -f "${SOURCE_DIR}/rust/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
     cargo build --release --manifest-path "${SOURCE_DIR}/rust/Cargo.toml"
-    cp "${local_bin}" "${bin_dest}"
-    chmod +x "${bin_dest}"
+    cp "${local_bin}" "${bin_dest}.tmp"
+    chmod +x "${bin_dest}.tmp"
+    mv "${bin_dest}.tmp" "${bin_dest}"
     printf '  installed %-11s %s (cargo build)\n' "rust-bin" "${bin_dest}"
     return
   fi
 
-  printf '  skipped  %-12s no prebuilt release or cargo found (using zero-dep Python engine)\n' "rust-bin" >&2
+  printf '  skipped  %-12s no verified prebuilt release or cargo found (using zero-dep Python engine)\n' "rust-bin" >&2
 }
 
 main() {

@@ -256,6 +256,129 @@ class AuditTest(unittest.TestCase):
         self.root = self.root / 'missing'
         self.cli(status=2)
 
+    def test_shortcuts_baseline_21_and_brief_budget(self):
+        self.put('AGENTS.md', 'Single source.\n')
+        self.put('scripts/verify.sh', 'set -e\nruff check .\npytest\n')
+        self.put('ruff.toml')
+        self.workflow('sh scripts/verify.sh')
+        self.put('lib/safe.py',
+                 '# garden:shortcut: ceiling=500 items, trigger=switch to stream at 500\n'
+                 'def safe_parse(x):\n    return x\n')
+        self.put('app/rotting.ts',
+                 '// shortcut: linear scan only\n'
+                 'export function findItem(xs: number[]) { return xs[0]; }\n')
+        report = self.report('--check', status=1)
+        rules = [f['rule'] for f in report['findings']]
+        self.assertIn('ledger.no-trigger', rules)
+        self.assertNotIn('repo.comment-ratio', rules)
+        brief_md = self.cli('--brief', '--budget-bytes', '512')
+        self.assertLessEqual(len(brief_md.encode('utf-8')), 512)
+        self.assertIn('mode=drive', brief_md)
+        self.assertIn('`lib/`', brief_md)
+        brief_json = json.loads(self.cli('--brief', '--format', 'json', '--budget-bytes', '1024'))
+        self.assertEqual(brief_json['schema_version'], '1.0')
+        self.assertEqual(brief_json['mode'], 'drive')
+        self.assertEqual(brief_json['debt']['shortcuts_total'], 2)
+        self.assertEqual(brief_json['debt']['shortcuts_no_trigger'], 1)
+        self.cli('--brief', '--budget-bytes', '100', status=2)
+        b21 = self.root.parent / 'b21.json'
+        b21.write_text(json.dumps({
+            'schema_version': '2.1',
+            'entries': [{
+                'rule': 'ledger.no-trigger', 'workspace': '.', 'rel_path': 'app/rotting.ts',
+                'symbol': '<module>', 'normalized_token': 'linear scan only', 'count': 1,
+                'intent': {'ceiling': 'linear scan only', 'trigger': 'add index at 1k'},
+            }],
+        }), encoding='utf-8')
+        self.assertEqual(len(self.report('--baseline', b21, '--check')['ratchet']['unchanged']), 1)
+
+    def test_diff_debt_and_capture_evidence_contracts(self):
+        self.put('lib/math.py',
+                 '# garden:shortcut: ceiling=100 items, trigger=replace before 2026-06-01\n'
+                 'def compute_price(x):\n    return x * 2\n')
+        self.put('app/order.py', 'from lib.math import compute_price\nval = compute_price(3)\n')
+        self.put('tests/test_math.py', 'from lib.math import compute_price\nassert compute_price(2) == 4\n')
+        rev1 = self.commit()
+        self.put('lib/math.py',
+                 '# garden:shortcut: ceiling=100 items, trigger=replace before 2026-06-01\n'
+                 'def compute_price(x):\n    return x * 3\n')
+        rev2 = self.commit()
+        diff_json = json.loads(self.cli('--diff', '--base', rev1, '--head', rev2, '--format', 'json'))
+        self.assertEqual(diff_json['schema_version'], '1.0')
+        self.assertEqual(diff_json['impacts'][0]['symbol'], 'compute_price')
+        self.assertEqual(diff_json['impacts'][0]['callers'][0]['rel_path'], 'app/order.py')
+        self.assertEqual(diff_json['impacts'][0]['related_tests'], ['tests/test_math.py'])
+        debt_ok = json.loads(self.cli('--debt', '--as-of', '2026-01-01', '--format', 'json', '--check'))
+        self.assertEqual(debt_ok['summary']['unverified'], 1)
+        debt_due = json.loads(self.cli('--debt', '--as-of', '2026-07-01', '--format', 'json', '--check', status=1))
+        self.assertEqual(debt_due['summary']['trigger_met'], 1)
+        receipt = self.root.parent / 'receipt.json'
+        receipt.write_text(json.dumps({
+            'revision': rev2[:12], 'tree_dirty': False,
+            'steps': [{'id': 'build', 'status': 'passed', 'artifact': 'b.log'},
+                      {'id': 'tests', 'status': 'passed', 'artifact': 't.log'}],
+        }), encoding='utf-8')
+        ev = json.loads(self.cli('--capture-evidence', '--receipt', receipt))
+        self.assertTrue(ev['build_ok'] and ev['tests_ok'])
+        self.assertNotIn('runtime_perf_ok', ev)
+        receipt.write_text(json.dumps({
+            'revision': rev2[:12], 'tree_dirty': True,
+            'steps': [{'id': 'build', 'status': 'passed'}],
+        }), encoding='utf-8')
+        ev_dirty = json.loads(self.cli('--capture-evidence', '--receipt', receipt))
+        self.assertNotIn('build_ok', ev_dirty)
+        receipt.write_text(json.dumps({
+            'revision': '0' * 12, 'tree_dirty': False,
+            'steps': [{'id': 'build', 'status': 'passed'}],
+        }), encoding='utf-8')
+        ev_stale = json.loads(self.cli('--capture-evidence', '--receipt', receipt))
+        self.assertNotIn('build_ok', ev_stale)
+        sarif = json.loads(self.cli('--format', 'sarif'))
+        self.assertEqual(sarif['version'], '2.1.0')
+        self.assertEqual(sarif['runs'][0]['tool']['driver']['name'], 'ai-native-garden')
+        snap = self.root.parent / 'hot.json'
+        snap.write_text(self.cli('--snapshot'), encoding='utf-8')
+        self.assertEqual(self.cli('--brief', '--from', snap), self.cli('--brief'))
+        self.cli('--brief', '--format', 'sarif', status=2)
+        self.cli('--from', snap, status=2)
+        bad_snap = self.root.parent / 'bad_snap.json'
+        bad_snap.write_text(json.dumps({
+            'schema_version': '1.0', 'snapshot_kind': 'garden-hot-v1',
+            'repo': 'x', 'mode': 'drive', 'maturity': 'L1', 'verified_score': 0, 'unknown_potential': 0,
+            'limiting': 'setup', 'next_repair': 'x', 'blocking_entries': [], 'paper_configs': [],
+            'debt': {}, 'reuse': [],
+        }), encoding='utf-8')
+        self.cli('--brief', '--from', bad_snap, status=2)
+        self.cli('--debt', '--as-of', '2026-02-31', status=2)
+        self.cli('--debt', '--as-of', '\uff12\uff10\uff12\uff16-01-01', status=2)
+        evil_out = self.root.parent / 'evil.txt'
+        self.cli('--diff', '--base', f'--output={evil_out}', status=2)
+        self.assertFalse(evil_out.exists())
+        self.put('app/new_untracked.py', '# shortcut: no trigger yet\ndef extra():\n    return 1\n')
+        untracked_diff = json.loads(self.cli('--diff', '--format', 'json', '--check', status=1))
+        self.assertIn('app/new_untracked.py', [c['rel_path'] for c in untracked_diff['changed_files']])
+        self.put('src/a#b.py', '# shortcut: missing trigger\nx = 1\n')
+        sarif_hash = json.loads(self.cli('--format', 'sarif'))
+        uris = [r['locations'][0]['physicalLocation']['artifactLocation']['uri'] for r in sarif_hash['runs'][0]['results']]
+        self.assertIn('src/a%23b.py', uris)
+        fps = [r['partialFingerprints']['gardenFingerprint'] for r in sarif_hash['runs'][0]['results']]
+        self.assertEqual(len(fps), len(set(fps)))
+        base_file = self.root.parent / 'b_snap.json'
+        self.cli('--write-baseline', base_file)
+        snap_base = self.root.parent / 'hot_base.json'
+        snap_base.write_text(self.cli('--snapshot', '--baseline', base_file), encoding='utf-8')
+        self.cli('--brief', '--from', snap_base, '--check', status=0)
+        nogit = self.root.parent / 'nogit'
+        nogit.mkdir()
+        r_ng = self.root.parent / 'r_ng.json'
+        r_ng.write_text(json.dumps({
+            'revision': 'abcdef123456', 'tree_dirty': False,
+            'steps': [{'id': 'build', 'status': 'passed'}],
+        }), encoding='utf-8')
+        self.root = nogit
+        ev_ng = json.loads(self.cli('--capture-evidence', '--receipt', r_ng))
+        self.assertNotIn('build_ok', ev_ng)
+
 
 if __name__ == '__main__':
     unittest.main()

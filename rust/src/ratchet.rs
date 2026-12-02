@@ -6,14 +6,23 @@ pub const STATUS: [&str; 4] = ["new", "worsened", "unchanged", "resolved"];
 pub type Delta = BTreeMap<&'static str, Vec<Value>>;
 
 pub fn load(data: Value) -> Result<Counts> {
-    if data["schema_version"] != "2.0" {
-        return Err("expected baseline schema_version 2.0".into());
+    if !matches!(data["schema_version"].as_str(), Some("2.0" | "2.1")) {
+        return Err("expected baseline schema_version 2.0 or 2.1".into());
     }
     let mut counts = Counts::new();
     for row in data["entries"]
         .as_array()
         .ok_or("expected baseline entries")?
     {
+        if let Some(intent) = row.get("intent") {
+            let map = intent.as_object().ok_or("invalid baseline intent")?;
+            if !map
+                .iter()
+                .all(|(k, v)| matches!(k.as_str(), "ceiling" | "trigger" | "gate") && v.is_string())
+            {
+                return Err("invalid baseline intent".into());
+            }
+        }
         let key = serde_json::from_value(row.clone())?;
         let count = row["count"]
             .as_u64()

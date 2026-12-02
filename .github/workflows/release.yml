@@ -9,6 +9,19 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Run unified blocking verification gate
+        run: sh scripts/verify.sh
+
   build:
     strategy:
       fail-fast: false
@@ -40,7 +53,7 @@ jobs:
           path: dist/garden-audit-${{ matrix.target }}.tar.gz
 
   publish:
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -51,6 +64,9 @@ jobs:
         run: |
           cd dist
           sha256sum garden-audit-*.tar.gz > SHA256SUMS.txt
+          for f in garden-audit-*.tar.gz; do
+            sha256sum "$f" > "${f}.sha256"
+          done
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

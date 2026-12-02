@@ -1,92 +1,92 @@
 ---
 name: ai-native-garden
 description: >-
-  Transform any codebase into an Agent-Friendly, extreme-performance, zero-slop engineering masterpiece.
-  Fuses Lauren Tan (@poteto) Trust Pyramid, Harness Engineering (OpenAI / Anthropic / Hashimoto / Stripe),
-  TigerStyle, Ousterhout Deep Modules, and Song-minimalist engineering aesthetics.
-  Activate when auditing or refactoring any repo for AI readiness, upgrading AGENTS.md prose into
-  lint/type/architecture/CI hard guardrails, eliminating god files/paper linters/hot-path bottlenecks,
-  building deterministic verification loops, or fixing any recurring AI coding mistake.
-  中英通用：用于任意项目的一键 AI 友好架构改造、代码库体检、工程洁癖治理、极致性能优化与确定性门禁建设。
+  Daily leanness + mechanical harness for any codebase. Activate on EVERY coding task
+  (writing, fixing, refactoring, reviewing) to write minimal complete diffs, reuse existing
+  primitives first, add tiered proof tests (T0/T1/T2), and close with a 1-line honest footer.
+  Activate on audits, architecture hardening, or recurring bugs to detect Paper Linters,
+  trace real CI call graphs, enforce L1-L3 blocking gates, and ratchet legacy debt down to zero.
+  中英通用：日常极简高复用编码 + 代码库体检、门禁硬化与存量债棘轮治理，一站式必备工程底座。
 license: MIT
 compatibility: Zero-dep Python 3.8+ built-in; auto-accelerates with optional native Rust binary `garden-audit`.
 metadata:
   author: luvio-arlan
-  version: "3.0.0"
+  version: "4.0.0"
 ---
 
 # ai-native-garden
 
-> **Your codebase is the prompt.**
-> Delete a line of prose; add a blocking gate. Make defects **impossible to write, impossible to compile, impossible to pass**. **Less is trust.**
+> **Less code, harder gates. Your codebase is the prompt.**
+> One shear, two materials: **trim code daily**; on the 2nd recurrence, **compile the rule into a gate** and lock legacy debt in a shrinking ratchet.
+> Closed loop: **`Trim → Prove → Gate → Freeze`**.
 
-## 1. The Six Engineering Laws
+## 1. Auto-Derived 5-State Machine (No Subjective Dials)
 
-| Law | Principle | Mechanical Enforcement | Acceptance Bar |
+Derive the active mode from repository facts and task scope — never invent subjective intensity switches:
+
+| State | Auto-Trigger (Repo Facts / Request) | Blast Radius | Mandatory Output & Exit Gate |
 | :--- | :--- | :--- | :--- |
-| **1 · Simplify** | **Singular Deep Primitive** | One safe wrapper per error-prone primitive; split deep modules by volatile decision, not arbitrary line counts | Raw calls = `0` |
-| **2 · Breathing Room** | **Context Budget & Hygiene** | Default files ≤ 800 LOC (single-axis Deep Modules exempt), dirs ≤ 20 files, comments ≤ 5% (doc comments exempt); freeze legacy debt via symbol ratchet | No regressions (`{}` on greenfield) |
-| **3 · Restraint** | **Code over Prose** | 2nd recurrence → L1–L3 guard with Error-Driven repair path; delete prose once enforced in code | `AGENTS.md` ≤ 60s |
-| **4 · Form as Doctrine** | **Single Blocking Gate** | Local, CI, and release share one entry (tiered `--affected` / `--full` on monorepos); silent success, verbose failure; zero fake configs | Paper Linters = `0` |
-| **5 · Swift & Bounded** | **Bounded & Measured Speed** | Bound every boundary (input, concurrency, retries, timeout with cancellation); budgets + differential equivalence | Budgets red-tested |
-| **6 · Serene & Polyglot** | **Semantic Aesthetics & Core** | Zero UI magic numbers (semantic tokens, paired light/dark contrast); language-agnostic core, 1-page stack guides | Magic values = `0` |
+| **`drive`** | Default on coding/fixing tasks when `AGENTS.md` + blocking gate exist | ≤ 1 slice; reuse before writing | Minimal complete diff + `T0`–`T2` proof + 1-line footer |
+| **`review`** | User asks to review diff / PR / commit | Read-only + ranked fixes | Machine `--diff` facts + caller trace + `#NNN` cards |
+| **`audit`** | Repo lacks baseline/gate, or user asks to audit | Read-only | 5×20 score (`L1`–`L5`), CI call-graph, limiting repair |
+| **`transform`** | User asks to harden/garden repo, or 2nd defect recurrence | 1 workspace/slice per PR on large repos | 6-Phase protocol + Negative-Control red proof |
+| **`quiet`** | User explicitly opts out for this turn only | Current turn only (never persisted) | Normal reply; returns to derived state next turn |
 
-## 2. Inverted Trust Pyramid (Bottom-Up, Never Skip to Prose)
+## 2. Daily Trim Discipline & The Four Uncuttables
 
-1. **L1 · Architecture & API Boundaries (Impossible to write)**: Narrow export surface, unidirectional DAG, deep modules, explicit bounds.
-2. **L2 · Static Analysis & Strict Types (Impossible to compile)**: Native AST guards / fast linters / strict types with Error-Driven messages ("why forbidden + exact replacement").
-3. **L3 · Executable Verification (Impossible to pass)**: Unified blocking gate, zero skips, Golden Parity, DTO drift checks, differential equivalence, isolated E2E.
-4. **L4 · Minimal Rule Map (Fallback only)**: Single root `AGENTS.md` (≤ 60s read); zero duplicate rule copies (multi-tool teams may symlink `CLAUDE.md` / `.cursorrules` → `AGENTS.md`).
+Start every session by reading the deterministic brief (`garden-audit --brief` or `python3 "<skill-dir>/scripts/audit-slop.py" "<repo>" --brief`). Before editing, grep all callers of what you touch and fix root causes once in shared code. Answer three questions in order and stop at the first yes:
 
-## 3. Scale-Aware Rollout Mode (Classify Before Acting)
+1. **Must it exist?** Drop unrequested options, abstractions, wrappers, helpers, and speculative config. Deletion beats addition.
+2. **Already in this repo?** Reuse existing helpers, components, and safe primitives listed in `--brief`.
+3. **Stdlib / platform / installed dep?** Prefer native platform or installed deps over new code or new packages.
 
-| Repo Profile | Rollout Mode | Baseline & Ratchet | Gate Scope |
+**Smallest complete diff wins — for code, tests, AND gates alike**: never write a 100-line guard script or 60-line test file when wiring an existing tool, a 5–15 line AST check, or 1–3 sharp assertions proves the exact invariant.
+
+**Four Uncuttables (Mechanical Gates, Never Prose Promises):**
+1. **Trust-boundary validation** (L1 single entry + `T2` negative-control).
+2. **Data-loss protection** (L3 expand-only migrations + transaction/error preservation).
+3. **Security** (L2 secret/dangerous-API guards; zero swallowed errors or weak auth).
+4. **Accessibility & semantic tokens** (L2 semantic CSS tokens, paired light/dark contrast, zero magic values).
+
+## 3. Tiered Proof (`T0 / T1 / T2`) & Rule Escalation
+
+Prove every non-trivial change at the **lowest tier that catches breakage** (1 focused test or assertion for `T0`, never bloated test matrices); escalate automatically on triggers:
+
+| Tier | When Required | Verification Bar |
+| :--- | :--- | :--- |
+| **`T0`** | Any new branch, loop, parser, bug fix, or script | 1 focused test or assertion covering the edge case |
+| **`T1`** | Touches persistence, wire/API schema, or shared primitive | Cross-boundary Golden Parity / DTO drift check |
+| **`T2`** | Touches concurrency, security, hot path, 4 Uncuttables, or new gate | `-race` / property / budget / Negative-Control red test |
+
+**Conflict Resolution (Law & YAGNI):**
+- **YAGNI guards entry; Deep Modules guard shape**: Only build a new L1 wrapper on **≥ 2nd recurrence** or **Four Uncuttables**.
+- **Structured Shortcuts**: Mark deliberate limits with single-line `// garden:shortcut: ceiling=<limit>, trigger=<upgrade>` (exempt from 5% prose comment cap; tracked by `--debt` and blocked if `trigger` is missing).
+- **Inverted Trust Pyramid**: `L1` API/DAG boundary (impossible to write) → `L2` Static/AST + Error-Driven fix hint (impossible to compile) → `L3` Shared blocking gate (impossible to pass) → `L4` Root `AGENTS.md` ≤ 60s (delete prose once enforced).
+
+## 4. Scale-Aware 6-Phase Transform Protocol
+
+| Repo Profile | Rollout | Baseline & Ratchet | Gate Scope |
 | :--- | :--- | :--- | :--- |
-| **Small / Greenfield** (`≤ 1` workspace, `< 50k LOC`) | End-to-end 6 phases | Optional; retire ratchets to `{}` | Full suite on local & CI |
-| **Large Legacy / Monorepo** (`> 1` workspace, `≥ 50k LOC`, or active multi-team) | Multi-PR, **1 workspace/slice per PR** | **Mandatory** `--write-baseline` before any edit; shrink per slice | Same entry: `--affected` on PR, `--full` on merge-queue/nightly |
+| **Small / Greenfield** (`≤ 1` workspace, `< 50k LOC`) | End-to-end 6 phases | Optional; retire to `{}` | Full suite local & CI |
+| **Large / Monorepo** (`> 1` workspace or `≥ 50k LOC`) | Multi-PR, **1 slice/PR** | **Mandatory** `--write-baseline` first | Same entry: `--affected` PR / `--full` main |
 
-On **Large Legacy / Monorepo**, load [references/large-repos.md](./references/large-repos.md) before Phase 2. Never run repo-wide bulk refactors or flip unbaselined legacy linters to blocking.
+1. **Survey**: Run `audit-slop.py "<repo>" --format md` + `--write-baseline .garden-baseline.json` (mandatory on large repos).
+2. **Triage**: Rank `limiting capability → Law → L1→L4 → ROI`; never mix refactors with behavior changes (`Tidy First`).
+3. **Unify**: Single shared blocking gate (`scripts/verify.sh`); wire or delete Paper Linters; zero `continue-on-error` / skips.
+4. **Harden**: Encode L1–L2 guards with Error-Driven messages (`Why / What / Where`); prove each new guard **red** on a deliberate violation, then revert.
+5. **Prove**: Add `T1`/`T2` parity, concurrency/property, and isolated E2E tests for the active slice; capture revision-matched evidence.
+6. **Prune**: Delete enforced `AGENTS.md` prose, shrink ratchets, verify `audit-slop.py --baseline .garden-baseline.json --check` (`new = 0`, `worsened = 0`).
 
-## 4. Scale-Aware 6-Phase Transformation Protocol
+## 5. Honest Footer & Progressive Disclosure
 
-Execute in order. Do not advance until the current phase's exit gate is met:
+End every coding reply with one line (omitting `Proof` = unverified):
+`Trim: <reused/skipped> | Proof: <T0/T1/T2 + command> | Risk: <known limit or none> | Unchecked: <skipped checks or none>`
 
-1. **Survey** — Run the bundled read-only auditor (auto-dispatches native Rust `garden-audit` when installed, falling back to zero-dep Python; locate `scripts/audit-slop.py` beside this `SKILL.md`):
-   ```sh
-   python3 "<skill-dir>/scripts/audit-slop.py" "<repo-root>" --format md
-   ```
-   Capture a symbol-keyed baseline (`--write-baseline .garden-baseline.json`) — **mandatory on large/legacy repos** to freeze existing debt before tightening any rule.
-   *Exit gate*: Baseline 5×20 Readiness score (`L1`–`L5`), repo scale mode, limiting capability, Paper Linters, and top findings recorded.
-2. **Triage** — Rank highest-leverage defects by `limiting capability → Law → L1→L4 → ROI` into P0 / P1 / P2. On large repos, scope this PR to **one pilot workspace or vertical slice** (`Tidy First`: never mix refactors with behavior changes).
-   *Exit gate*: Smallest high-ROI, blast-radius-bounded intervention list with explicit verification metrics.
-3. **Unify** — Establish one shared blocking gate script (e.g. `scripts/verify.sh`) invoked by local dev and CI (supporting `--affected` for fast PR checks and `--full` for merge-queue/nightly on monorepos). Baseline legacy violations first, then wire Paper Linters blocking or delete them; remove `continue-on-error`, `|| true`, manual test allowlists, and silent skips.
-   *Exit gate*: Unified gate green, zero skips, Paper Linters = `0`.
-4. **Harden** — Load the matching stack adapter and encode L1 wrappers / DAG boundaries and L2 static rules with Error-Driven diagnostics within the active scope. Freeze legacy debt with symbol-keyed ratchets; never mechanically slice single-axis files by line count; prove performance changes with deterministic budgets and differential equivalence.
-   *Exit gate (Negative-Control Proof)*: Introduce a deliberate violation, verify the gate rejects it with the intended message, then revert.
-5. **Prove** — Add cross-boundary Golden Parity / DTO drift checks, concurrency/property tests (`-race` / `Hypothesis` / `proptest`), and isolated one-command E2E for the active slice.
-   *Exit gate*: Full gate (or scoped slice gate + regression check) green from a clean state.
-6. **Prune** — Delete every `AGENTS.md` rule now enforced by L1–L3, shrink ratchets within touched files (retire to `{}` on greenfield), remove dead code and duplicate rule copies, and re-run `audit-slop.py --baseline .garden-baseline.json --check`.
-   *Exit gate*: Zero regressions (`new = 0`, `worsened = 0`), improved Readiness/slice hygiene, clean `git status`.
-
-## 5. Progressive Disclosure Routing
-
-Load files under `<skill-dir>/references/` strictly on demand:
-
-- Escalation ladder, Error-Driven diagnostics, ratchet retirement, `AGENTS.md` diet → [references/playbook.md](./references/playbook.md)
-- Large repositories, monorepos, affected-only CI, blast-radius & multi-PR rollout → [references/large-repos.md](./references/large-repos.md)
-- Deep Modules, TigerStyle bounds, performance budgets, Song-minimalist UI tokens → [references/architecture-and-performance.md](./references/architecture-and-performance.md)
-- 5×20 Readiness rubric, L1–L5 proof gates, `--evidence` & CI exit codes → [references/readiness-rubric.md](./references/readiness-rubric.md)
-- Stack adapters:
-  - Go + Vue 3 / TS + MySQL + Playwright → [references/stacks/go-vue.md](./references/stacks/go-vue.md)
-  - TypeScript / React / Next.js / Node → [references/stacks/typescript-react.md](./references/stacks/typescript-react.md)
-  - Python (`uv` / `ruff` / `pyright` / `pytest`) → [references/stacks/python.md](./references/stacks/python.md)
-  - Rust (`clippy` / `cargo-deny` / `proptest`) → [references/stacks/rust.md](./references/stacks/rust.md)
-  - Other stacks (Java / Swift / C++): apply the Six Laws using that stack's native compiler, AST/lint tools, and unified gate.
-
-## 6. Non-Negotiable Redlines & Delivery Proof
-
-- **Never substitute prose for code**: On the 2nd recurrence of any defect, encode an L1/L2/L3 guard.
-- **Never run a repo-wide one-shot refactor on a large/active repo**: Freeze legacy debt with `--baseline` first, scope to one workspace/slice per PR, and never touch unrelated files.
-- **Never allow Paper Linters or silent skips**: Unwired configs count as absent; missing prerequisites must fail loudly.
-- **Never ship without proof**: Delivery requires (1) negative-control rejection evidence, (2) green unified gate, and (3) Before/After audit delta.
-- **Never ship dirty trees or destructive migrations**: Keep secrets/snapshots/duplicate rule copies untracked; keep DB migrations expand-only.
+Load under `<skill-dir>/references/` strictly on demand:
+- Daily trim ladder, caller-first bug fixes, shortcuts, honest footer → [references/daily-driver.md](./references/daily-driver.md)
+- Six Laws, Error-Driven diagnostics, ratchet retirement, `AGENTS.md` diet → [references/playbook.md](./references/playbook.md)
+- Monorepos, affected-only CI, blast-radius & multi-PR rollout → [references/large-repos.md](./references/large-repos.md)
+- Deep Modules, TigerStyle bounds, budgets, semantic tokens → [references/architecture-and-performance.md](./references/architecture-and-performance.md)
+- 5×20 Readiness rubric, L1–L5 proof gates, `--brief`/`--diff`/`--debt`/`--evidence` → [references/readiness-rubric.md](./references/readiness-rubric.md)
+- Satellite skills: `skills/garden-review` (PR/diff `#NNN`) · `skills/garden-audit` (full audit) · `skills/garden-transform` (6-phase)
+- Stack adapters: [go-vue](./references/stacks/go-vue.md) · [typescript-react](./references/stacks/typescript-react.md) · [python](./references/stacks/python.md) · [rust](./references/stacks/rust.md)

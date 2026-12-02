@@ -17,12 +17,18 @@ def baseline(current):
 
 
 def load(data):
-    if not isinstance(data, dict) or data.get('schema_version') != '2.0' or not isinstance(data.get('entries'), list):
-        raise ValueError('expected schema_version 2.0 and baseline entries')
+    if not isinstance(data, dict) or data.get('schema_version') not in ('2.0', '2.1') or not isinstance(data.get('entries'), list):
+        raise ValueError('expected schema_version 2.0 or 2.1 and baseline entries')
     result = Counter()
     for row in data['entries']:
         if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in FIELDS):
             raise ValueError('invalid baseline key')
+        if 'intent' in row:
+            intent = row['intent']
+            if (not isinstance(intent, dict)
+                    or not set(intent).issubset({'ceiling', 'trigger', 'gate'})
+                    or not all(isinstance(v, str) for v in intent.values())):
+                raise ValueError('invalid baseline intent')
         key = tuple(row[k] for k in FIELDS)
         if key in result or type(row.get('count')) is not int or row['count'] < 1:
             raise ValueError('invalid or duplicate baseline count')

@@ -9,8 +9,8 @@
 <h1 align="center">ai-native-garden</h1>
 
 <p align="center">
-  <strong>Your codebase is the prompt.</strong> 代码库，是 Agent 唯一认真读的 Prompt。<br/>
-  <sub>别再往 AGENTS.md 里堆规矩——把任意仓库一键改造成自检、极速、零烂代码的工程精品。</sub>
+  <strong>少写一行，多一道门。你的代码库就是提示词。</strong><br/>
+  <sub>同一把剪刀，剪两种材料：日常编码复用优先、写最少够用的代码；二犯缺陷直接编译成会红的 L1–L3 机械门禁与只降不升的棘轮账本。</sub>
 </p>
 
 <p align="center">
@@ -18,53 +18,57 @@
   <strong>简体中文</strong> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>双引擎：Rust + Python</code> · <code>MIT</code>
+  <code>v4.0.0</code> · <code>双引擎：Rust + Python</code> · <code>MIT</code>
 </p>
 
 ---
 
-## 为什么 AI 编程规模化后会崩盘？（四大真实痛点）
+## 为什么只靠 Prompt 叮嘱在规模化后必然失效？
 
-AI 让写代码趋近免费，**验证与架构成了全部成本**。几乎每个团队都会撞上这四堵墙：
+单回合提醒 AI “少写点代码”确实管用——但只要上下文变长、换个 Agent、或者下周迭代，**同一个 Bug 会原样回来**：
 
-- **文档规矩越写越长，AI 越看越无视**：上下文一膨胀，`AGENTS.md` / `CLAUDE.md` 的遵从率断崖下跌；仓库里只要还有旧烂代码，Agent 就会照着抄。
-- **同一种低级错，反反复复犯五遍**：每次 Review 发现问题就往文档补一条提醒，结果第二天另一个 Agent 照样踩进同一个坑。
-- **「纸面门禁」在骗你**：仓库里躺着 `.eslintrc` / `.golangci.yml`，但 CI 从没调用过，或者被 `continue-on-error` / `|| true` 静默吞掉失败。
-- **人工 Review 被生成速度彻底碾压**：AI 一次吐几千行 Diff，靠人眼逐行把关只会陷入低信任死循环，最后满库 AI Slop。
+- **纯 Prompt 是开环的**：靠文字叮嘱没有机械防回退，下一次提交照样把旧坑重新挖一遍。
+- **开局盲搜浪费大量 Token**：Agent 每次对话都不知道仓库里已有哪些安全封装和公共组件，动辄重写 300 行造轮子。
+- **纸面门禁在撒谎**：`.eslintrc` / `.golangci.yml` 摆在仓库里，CI 却从未真正调用，或被 `continue-on-error` / `|| true` 静默吞错。
+- **临时捷径悄悄腐烂**：散落在注释里的 `TODO` / `shortcut:` 没有升级触发器，也没有 CI 兜底，“以后再改”变成“永远不改”。
 
 ---
 
-## `ai-native-garden` 的独特价值（为什么它不是又一份 Prompt 模板）
+## `ai-native-garden v4.0` 的降维打击
 
-它是一套**可直接执行的工程驾驭套件**——把土豆姐（`@poteto`）信任金字塔、OpenAI / Anthropic / Hashimoto / Stripe 的 Harness Engineering、TigerStyle、Ousterhout 深模块与**宋代极简美学**融于一炉：
+**`剪 (Trim) → 证 (Prove) → 闸 (Gate) → 冻 (Freeze)`** 闭环工程底座：零主观强度开关（无 `lite/full/ultra`）、零前端看板冗余、全仓确定性机械证明。
 
 <table>
   <thead>
     <tr>
-      <th align="left" width="26%">独特能力</th>
-      <th align="left" width="74%">工程实现</th>
+      <th align="left" width="27%">核心能力</th>
+      <th align="left" width="73%">工程实现</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong>30× 双引擎审计</strong><br/><sub>Rust 极速 · Python 兜底</sub></td>
-      <td><strong>纯 Rust 原生内核</strong>（<code>garden-audit</code>：禁 <code>unsafe</code>、生产零 <code>unwrap/panic</code>、<code>rayon</code> 多核并行、纯 Rust 真 Python AST）+ <strong>零依赖 Python 3.8+ 兜底</strong>，双跑 <strong>100% 逐字节等价</strong>。</td>
+      <td><strong>自动推导 5 态引擎</strong><br/><sub>零主观开关</sub></td>
+      <td>按仓库事实自动进入 <code>drive / review / audit / transform / quiet</code>。日常默认先复用再写 + <code>T0–T2</code> 分档测试 + 1 行诚实页脚；同类缺陷二次出现直接升格 L1–L3 门禁。</td>
     </tr>
     <tr>
-      <td><strong>真实 CI 调用图</strong><br/><sub>精准揪出纸面门禁</sub></td>
-      <td>不靠易误报的字符串 grep，沿 <code>.github/workflows</code> → <code>Makefile</code> → <code>scripts/*.sh</code> → <code>package.json</code> → 工具二进制做字面调用图追踪，精准揪出<strong>纸面门禁</strong>与静默吞错。</td>
+      <td><strong>2.65ms 会话双地图</strong><br/><sub><code>--brief</code> &amp; <code>--snapshot</code></sub></td>
+      <td><code>SessionStart</code> Fail-Open 注入 <code>≤ 2 KB</code> 字节稳定简报：<strong>可复用公共原语 + 真实阻塞门禁入口 + 活跃债务</strong>（热快照 p95 <code>2.65 ms</code>，实扫 <code>24.8 ms</code>）。</td>
     </tr>
     <tr>
-      <td><strong>诚实评分机制</strong><br/><sub>未知与过期恒为 0</sub></td>
-      <td>五维 0–100 Agent Readiness 评分（<code>L1</code>–<code>L5</code>）。未提供同提交验证证据或证据过期的项一律得 <code>0</code> 分——沉默永不等于通过。</td>
+      <td><strong>机器事实驱动 Review</strong><br/><sub><code>--diff</code> &amp; 稳定 <code>#NNN</code> 编号</sub></td>
+      <td>先由双引擎输出 <code>变更符号 → 调用方 → 关联测试 → 阻断门禁</code> 事实图，配跨会话稳定的 <code>#NNN</code> 编号四段卡与显式 <code>not_checked</code> 诚实声明。</td>
     </tr>
     <tr>
-      <td><strong>符号级防置换棘轮</strong><br/><sub>脱离行号漂移</sub></td>
-      <td>按 <code>(规则, 文件, 符号, 特征)</code> 锁定历史债务。修掉旧债 A 绝不能换取新增 B；新代码 100% 严格拦截，旧债渐进清零至 <code>{}</code>。</td>
+      <td><strong>统一债务账本</strong><br/><sub><code>--debt</code> · 棘轮 + 捷径合一</sub></td>
+      <td>同屏管理符号级棘轮（兼容 <code>2.0</code>/<code>2.1</code>）与结构化 <code>garden:shortcut: ceiling=..., trigger=...</code>（不计 5% 散文注释配额），缺 <code>trigger</code> 或到期直接红灯阻断。</td>
     </tr>
     <tr>
-      <td><strong>六步一键改造</strong><br/><sub>红灯自证才算交付</sub></td>
-      <td>任意 Coding Agent 按 <code>Survey → Triage → Unify → Harden → Prove → Prune</code> 端到端闭环执行，每条新规则必须经过<strong>故意写错自证拦截</strong>才算交付。</td>
+      <td><strong>30× 双引擎 + SARIF</strong><br/><sub>100% 原始字节一致</sub></td>
+      <td>原生 Rust（禁 <code>unsafe</code>、生产零 <code>unwrap/panic</code>、<code>rayon</code> 并行、纯 Rust 真 Python AST）+ 零依赖 Python 3.8+ 兜底，覆盖 JSON / MD / Brief / Diff / Debt / Snapshot / SARIF 2.1.0。</td>
+    </tr>
+    <tr>
+      <td><strong>真实 CI 调用图</strong><br/><sub>专抓纸面门禁</sub></td>
+      <td>沿 <code>.github/workflows</code> → <code>Makefile</code> → <code>scripts/*.sh</code> → <code>package.json</code> → 工具二进制做字面调用图追踪，精准揪出未接线门禁与静默吞错。</td>
     </tr>
   </tbody>
 </table>
@@ -73,48 +77,58 @@ AI 让写代码趋近免费，**验证与架构成了全部成本**。几乎每�
 
 ## 30 秒一键安装
 
-**方式一 · 标准 Agent Skills CLI（推荐）**
+**方式一 · 原生插件市场（Claude Code / Codex / OpenCode）**
+
+```text
+# Claude Code Marketplace
+/plugin marketplace add luvio-arlan/ai-native-garden
+/plugin install ai-native-garden@ai-native-garden
+```
+
+**方式二 · 通用 Agent Skills CLI**
 
 ```sh
 npx skills add luvio-arlan/ai-native-garden -g
 ```
 
-**方式二 · 零依赖通用脚本（自动识别本机所有 Agent）**
+**方式三 · 零依赖 POSIX 安装脚本（自动识别 11 种 Agent + SHA-256 校验 Rust 二进制）**
 
 ```sh
-# 轻量零依赖版（开箱即用，Python 3.8+）
+# 轻量零依赖版（安装 1 核心 + 3 卫星技能，Python 3.8+ 开箱即用）
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh
 
-# 满血双引擎版（加装 30x 原生 Rust 二进制 garden-audit 到 ~/.local/bin）
+# 满血双引擎版（加装锁版本 SHA-256 校验的原生 Rust 二进制 garden-audit）
 curl -fsSL https://raw.githubusercontent.com/luvio-arlan/ai-native-garden/main/install.sh | sh -s -- --with-rust
 ```
 
-自动支持 **Antigravity · Claude Code · Codex · Cursor · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`**（可选 `--all`、`--agent claude,cursor`、`--project`、`--uninstall`）。
+自动支持 **Antigravity · Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Windsurf · Cline · Roo · Kiro · `~/.agents`**（可选 `--all`、`--agent claude,gemini,cursor`、`--project`、`--uninstall`）。
 
-安装后，对任意 Agent 说一句即可启动全仓改造：
+### 1 核心 + 3 极薄卫星技能
 
-```text
-用 ai-native-garden 给这个仓库做体检，并按六步闭环彻底改造
-```
+- **`ai-native-garden`**（[`SKILL.md`](./SKILL.md)）— 常驻日常极简纪律（`drive`）+ 六大工程律 + `T0/T1/T2` 分级证明 + 一行诚实页脚
+- **`garden-review`**（[`skills/garden-review/SKILL.md`](./skills/garden-review/SKILL.md)）— 基于 `--diff` 调用面事实的 PR 审查与稳定 `#NNN` 四段卡
+- **`garden-audit`**（[`skills/garden-audit/SKILL.md`](./skills/garden-audit/SKILL.md)）— 全仓就绪度体检与因果链报告（最短板能力 → 断开的 CI 边）
+- **`garden-transform`**（[`skills/garden-transform/SKILL.md`](./skills/garden-transform/SKILL.md)）— 大小仓自适应 6 阶段硬化改造与负样本红灯验收
 
-或直接在终端只读体验体检：
+### 终端运行态速查
 
 ```sh
-garden-audit <repo-root>                             # 原生 Rust（10 万行 ~34ms）
-python3 scripts/audit-slop.py <repo-root>            # 自动优先 Rust，未安装则回退 Python
+garden-audit . --brief                                   # <=2 KB 会话复用+门禁双地图 (~24 ms)
+garden-audit . --snapshot > .garden-hot.json             # 生成 <=16 KiB 超大仓热快照
+garden-audit --brief --from .garden-hot.json             # 零遍历快路径 (2.65 ms p95)
+garden-audit . --diff --base main --head HEAD            # 变更符号 -> 调用方 -> 关联测试 + #NNN 编号
+garden-audit . --debt --as-of 2026-12-01 --check         # 统一 Ratchet + 捷径账本门禁
+garden-audit . --format sarif                            # SARIF 2.1.0（直通 GitHub Code Scanning）
+garden-audit . --capture-evidence --receipt run.json     # 可信步骤收据转 --evidence JSON
 ```
 
 ---
 
-## 一键六步闭环与改造前后
+## 闭环改造与倒置信任金字塔
 
 <p align="center">
   <img src="./assets/garden-loop-zh.svg" alt="一键六步改造闭环与改造前后量化对比" width="100%" />
 </p>
-
----
-
-## 倒置信任金字塔
 
 <p align="center">
   <img src="./assets/trust-pyramid-zh.svg" alt="倒置信任金字塔：L1 写不出 → L2 编不过 → L3 测不过 → L4 仅兜底" width="100%" />
@@ -122,62 +136,17 @@ python3 scripts/audit-slop.py <repo-root>            # 自动优先 Rust，未�
 
 ---
 
-## 六法 · Six Engineering Laws
-
-将**宋代极简美学**（删繁就简、留白、克制、素雅）、**工程洁癖**、**极致性能**与**海纳百川**落成可机器检验的六条铁律：
-
-<table>
-  <thead>
-    <tr>
-      <th align="left" width="25%">法则</th>
-      <th align="left" width="59%">机器强制不变量</th>
-      <th align="left" width="16%">验收红线</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>一 · 删繁就简</strong><br/><sub>Singular Deep Primitive</sub></td>
-      <td>易错原语全仓只留唯一安全封装；按独立易变决策拆深模块，不拆浅层碎片。</td>
-      <td>裸调用 = <code>0</code></td>
-    </tr>
-    <tr>
-      <td><strong>二 · 留白清净</strong><br/><sub>Context Budget &amp; Hygiene</sub></td>
-      <td>默认单文件 ≤ 800 行（单变化轴深模块免机械拆）、目录 ≤ 20 文件、实现注释 ≤ 5%（API 文档注释除外）；符号级棘轮冻结存量。</td>
-      <td>棘轮 = <code>{}</code></td>
-    </tr>
-    <tr>
-      <td><strong>三 · 克制入码</strong><br/><sub>Code over Prose</sub></td>
-      <td>同错二犯必升 L1–L3，Error-Driven 报错自带修复路径；规则入码即删对应文档。</td>
-      <td>60 秒读完</td>
-    </tr>
-    <tr>
-      <td><strong>四 · 器以载道</strong><br/><sub>Single Blocking Gate</sub></td>
-      <td>本地、CI、发版走同一入口；成功静默、失败详尽；零 silent skip、零假配置。</td>
-      <td>纸面门禁 = <code>0</code></td>
-    </tr>
-    <tr>
-      <td><strong>五 · 疾如风徐如林</strong><br/><sub>Bounded &amp; Measured Speed</sub></td>
-      <td>外部边界全设上限（输入/并发/重试/带取消超时）；热路径定预算并做差分等价。</td>
-      <td>越界必拒</td>
-    </tr>
-    <tr>
-      <td><strong>六 · 素雅百川</strong><br/><sub>Semantic Aesthetics &amp; Core</sub></td>
-      <td>UI 零魔数（语义令牌、明暗成对、克制留白）；方法论语言无关，一页适配新栈。</td>
-      <td>魔数 = <code>0</code></td>
-    </tr>
-  </tbody>
-</table>
-
----
-
 ## 双引擎实测与技术栈矩阵
 
-Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + Rust）：
+Apple Silicon 真实冷进程实测（CI 强制验证 Rust 与 Python 100% 原始字节一致）：
 
-| 实测场景 | 零依赖 Python | 原生 Rust（`garden-audit`） | 提速 | 等价性 |
-| :--- | ---: | ---: | ---: | :---: |
-| 本仓库自审 | `115.6 ms` | **`20.9 ms`** | **5.5×** | 100% 逐字节一致 |
-| 400 文件（~10 万行）Monorepo | `1,036.3 ms` | **`34.2 ms`** | **30.3×** | 100% 逐字节一致 |
+| 实测场景 | 零依赖 Python | 原生 Rust（`garden-audit`） | 说明 |
+| :--- | ---: | ---: | :--- |
+| `--brief --from SNAP`（`n=200`） | `39.9 ms` p95 | **`2.65 ms` p95**（p50 `2.24 ms`） | 零目录遍历，`2.1 KB` 热快照 |
+| `--brief` 全仓实时扫描（`n=100`） | `~115 ms` | **`24.8 ms` p95**（p50 `23.7 ms`） | 完整盘点 + CI 调用图 + 复用地图 |
+| 400 文件（~10 万行）Monorepo | `1,036.3 ms` | **`34.2 ms`**（**30.3×**） | 100% 原始字节等价 |
+
+> **42 会话三臂配对盲测 Pilot**（`company/gemini-4-neon`，14 题含 14–18 文件多包历史仓 — [原始数据与诚实分析](./bench/results/pilot-2026-12-02.md)）：`garden-v4` 达成 **14/14 (100%)** 一次通过（裸模型 12/14 = 86%）、总新增代码 **-54%**（`32.8` vs. `71.9` 行）、生产代码 **-31%**、耗时 **-11%**（`76.3s` vs. `85.8s`），在日常精简与速度上追平 Ponytail v5.3.3 的同时自带确定性 L1–L3 静态门禁。完整协议见 [`bench/protocol.md`](./bench/protocol.md)。
 
 <table>
   <thead>
@@ -189,19 +158,19 @@ Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + 
   </thead>
   <tbody>
     <tr>
-      <td><strong>方法论与架构性能</strong></td>
-      <td>纠错决策树、Error-Driven 文案、深模块、TigerStyle 边界、差分等价、宋韵 UI 令牌</td>
-      <td><a href="./references/playbook.md">playbook</a> · <a href="./references/architecture-and-performance.md">arch-perf</a></td>
+      <td><strong>日常驾驶与方法论</strong></td>
+      <td>复用优先阶梯、<code>T0–T2</code> 分档证明、纠错决策树、深模块、TigerStyle 边界</td>
+      <td><a href="./references/daily-driver.md">daily-driver</a> · <a href="./references/playbook.md">playbook</a></td>
     </tr>
     <tr>
       <td><strong>大仓与 Monorepo 协议</strong></td>
-      <td>强制先冻基线、单切片多 PR 推进、同入口 <code>--affected</code>/<code>--full</code> 分层门禁、多工具 symlink 兼容</td>
+      <td>强制先冻基线、单切片多 PR 推进、同入口 <code>--affected</code>/<code>--full</code> 分层门禁、热快照</td>
       <td><a href="./references/large-repos.md">large-repos</a></td>
     </tr>
     <tr>
-      <td><strong>评分与 CI 接入</strong></td>
-      <td>五维 5×20 细则、L1–L5 累积证明门槛、<code>--baseline</code> 与 <code>--evidence</code> 契约</td>
-      <td><a href="./references/readiness-rubric.md">readiness-rubric</a></td>
+      <td><strong>评分与运行态契约</strong></td>
+      <td>五维 5×20 细则、L1–L5 累积证明门槛、<code>--brief</code>/<code>--diff</code>/<code>--debt</code>/SARIF 规范</td>
+      <td><a href="./references/readiness-rubric.md">rubric</a> · <a href="./spec/runtime-v1.json">runtime-v1</a></td>
     </tr>
     <tr>
       <td><strong>Go + Vue 3 / TS</strong></td>
@@ -223,11 +192,6 @@ Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + 
       <td>Workspace crate DAG、<code>clippy</code> 生产禁 <code>unwrap</code>/<code>panic</code>、<code>cargo-deny</code>、<code>proptest</code>/<code>miri</code></td>
       <td><a href="./references/stacks/rust.md">rust</a></td>
     </tr>
-    <tr>
-      <td><strong>其他技术栈</strong></td>
-      <td>Java / Swift / C++ 等天然支持仓库级审计与六步改造；欢迎 PR 新增适配器（≤ 1 页）</td>
-      <td><a href="./SKILL.md">SKILL.md</a></td>
-    </tr>
   </tbody>
 </table>
 
@@ -235,10 +199,7 @@ Apple Silicon 实测（400 个多语言文件 / ~10 万行：TS + Go + Python + 
 
 ## 思想源流 · Lineage
 
-海纳百川，取百家工程之实，去一切门户之见：
-
-- **核心启发**：Lauren Tan（[@poteto](https://github.com/poteto)）《All Code Is Slop (Except Mine)》（AI Engineer CODE Summit 2026）
-- **全球工程共识**：OpenAI *Harness Engineering* · Anthropic & Boris Cherny *Effective Harnesses* · Mitchell Hashimoto *Engineer the Harness* · Stripe *Minions* · Factory.ai *Agent Readiness* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?* · Simon Willison & Armin Ronacher
+- **核心启发**：Lauren Tan（[@poteto](https://github.com/poteto)）《All Code Is Slop (Except Mine)》· OpenAI / Anthropic / Hashimoto / Stripe *Harness Engineering* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?*
 - **三模型异构共创**：由 **Gemini 4 Neon × GPT-6.2 Astra × Claude Opus 5.5** 协同架构、实现与交叉验证
 
 ## License

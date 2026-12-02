@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "python_self_audit_ms": 2000,
+  "rust_brief_from_snapshot_ms": 50,
+  "rust_self_audit_ms": 150,
+  "brief_default_bytes": 2048,
+  "snapshot_max_bytes": 16384
+}

@@ -13,6 +13,7 @@ mod py_dump;
 mod python;
 mod python_bounds;
 mod ratchet;
+mod runtime;
 mod score;
 mod source;
 mod workflow;
@@ -25,12 +26,24 @@ use std::{
     process::ExitCode,
 };
 
-const HELP:&str="Usage: garden-audit [ROOT] [--limit N] [--format md|json] [--baseline FILE]\n                    [--write-baseline FILE] [--evidence FILE] [--check]\n\nAudit repository guardrails and readiness.\n\n  ROOT                   Repository directory (default: .)\n  --limit N              Maximum source lines (default: 800)\n  --format md|json       Output format (default: md)\n  --baseline FILE        Compare finding counts\n  --write-baseline FILE  Atomically save current counts\n  --evidence FILE        Load revision-matched run evidence\n  --check                Fail on a regression\n  --version              Print version\n  -h, --help             Print help";
+const HELP:&str="Usage: garden-audit [ROOT] [--limit N] [--format md|json|sarif]\n                    [--brief|--snapshot|--diff|--debt|--capture-evidence]\n                    [--from SNAP] [--budget-bytes N] [--base SHA] [--head SHA]\n                    [--changed-files0 FILE] [--as-of YYYY-MM-DD] [--receipt FILE]\n                    [--baseline FILE] [--write-baseline FILE] [--evidence FILE] [--check]\n\nAudit repository guardrails and readiness.\n\n  ROOT                   Repository directory (default: .)\n  --limit N              Maximum source lines (default: 800)\n  --format md|json|sarif Output format (default: md; sarif for audit mode)\n  --brief                Emit compact SessionStart brief\n  --snapshot             Emit <=16 KiB hot snapshot JSON for fast --brief --from\n  --from SNAP            Fast-path --brief from a saved snapshot (zero repo walk)\n  --diff                 Emit symbol caller/test impact for changed files\n  --debt                 Emit unified ratchet + shortcut debt ledger\n  --capture-evidence     Convert trusted runner --receipt FILE to evidence JSON\n  --budget-bytes N       UTF-8 byte budget for --brief (default: 2048, min: 256)\n  --base SHA             Git base revision for --diff\n  --head SHA             Git head revision for --diff (default: HEAD)\n  --changed-files0 FILE  NUL-delimited changed relative paths for --diff\n  --as-of YYYY-MM-DD     Deterministic date for shortcut trigger evaluation\n  --receipt FILE         Trusted step receipt JSON for --capture-evidence\n  --baseline FILE        Compare finding counts\n  --write-baseline FILE  Atomically save current counts\n  --evidence FILE        Load revision-matched run evidence\n  --check                Fail on a regression\n  --version              Print version\n  -h, --help             Print help";
 #[derive(Default)]
 struct Args {
     path: Option<PathBuf>,
     limit: usize,
-    json: bool,
+    format: u8,
+    brief: bool,
+    snapshot: bool,
+    diff: bool,
+    debt: bool,
+    capture_evidence: bool,
+    from_snap: Option<PathBuf>,
+    budget_bytes: usize,
+    base: Option<String>,
+    head: Option<String>,
+    changed_files0: Option<PathBuf>,
+    as_of: Option<String>,
+    receipt: Option<PathBuf>,
     baseline: Option<PathBuf>,
     write: Option<PathBuf>,
     evidence: Option<PathBuf>,
@@ -40,6 +53,7 @@ impl Args {
     fn parse() -> Result<Option<Self>> {
         let mut args = Self {
             limit: 800,
+            budget_bytes: 2048,
             ..Self::default()
         };
         let mut it = std::env::args().skip(1);
@@ -57,7 +71,7 @@ impl Args {
             }
             match arg.as_str() {
                 "--version" => {
-                    println!("garden-audit 3.0.0 (rust)");
+                    println!("garden-audit 4.0.0 (rust)");
                     return Ok(None);
                 }
                 "-h" | "--help" => {
@@ -68,6 +82,26 @@ impl Args {
                     args.check = true;
                     continue;
                 }
+                "--brief" => {
+                    args.brief = true;
+                    continue;
+                }
+                "--snapshot" => {
+                    args.snapshot = true;
+                    continue;
+                }
+                "--diff" => {
+                    args.diff = true;
+                    continue;
+                }
+                "--debt" => {
+                    args.debt = true;
+                    continue;
+                }
+                "--capture-evidence" => {
+                    args.capture_evidence = true;
+                    continue;
+                }
                 _ => {}
             }
             let (flag, inline) = arg
@@ -75,7 +109,18 @@ impl Args {
                 .map_or((arg.as_str(), None), |(k, v)| (k, Some(v)));
             if !matches!(
                 flag,
-                "--limit" | "--format" | "--baseline" | "--write-baseline" | "--evidence"
+                "--limit"
+                    | "--format"
+                    | "--from"
+                    | "--budget-bytes"
+                    | "--base"
+                    | "--head"
+                    | "--changed-files0"
+                    | "--as-of"
+                    | "--receipt"
+                    | "--baseline"
+                    | "--write-baseline"
+                    | "--evidence"
             ) {
                 return Err(format!("unknown option: {flag}").into());
             }
@@ -90,13 +135,26 @@ impl Args {
                         return Err("expected a positive line limit".into());
                     }
                 }
-                "--format" => {
-                    args.json = match val.as_str() {
-                        "md" => false,
-                        "json" => true,
-                        _ => return Err("expected format md or json".into()),
+                "--budget-bytes" => {
+                    args.budget_bytes = val.parse()?;
+                    if args.budget_bytes < 256 {
+                        return Err("expected --budget-bytes >= 256".into());
                     }
                 }
+                "--format" => {
+                    args.format = match val.as_str() {
+                        "md" => 0,
+                        "json" => 1,
+                        "sarif" => 2,
+                        _ => return Err("expected format md, json, or sarif".into()),
+                    }
+                }
+                "--from" => args.from_snap = Some(val.into()),
+                "--base" => args.base = Some(val),
+                "--head" => args.head = Some(val),
+                "--changed-files0" => args.changed_files0 = Some(val.into()),
+                "--as-of" => args.as_of = Some(val),
+                "--receipt" => args.receipt = Some(val.into()),
                 "--baseline" => args.baseline = Some(val.into()),
                 "--write-baseline" => args.write = Some(val.into()),
                 _ => args.evidence = Some(val.into()),
@@ -112,11 +170,48 @@ fn run() -> Result<u8> {
     let Some(args) = Args::parse()? else {
         return Ok(0);
     };
+    let modes = u8::from(args.brief)
+        + u8::from(args.snapshot)
+        + u8::from(args.diff)
+        + u8::from(args.debt)
+        + u8::from(args.capture_evidence);
+    if modes > 1 {
+        return Err("mutually exclusive mode flags: --brief, --snapshot, --diff, --debt, --capture-evidence".into());
+    }
+    if args.format == 2 && modes > 0 {
+        return Err("--format sarif is only supported in audit mode".into());
+    }
+    if let Some(snap_path) = args.from_snap.as_deref() {
+        if !args.brief {
+            return Err("--from FILE requires --brief".into());
+        }
+        let (summary, snap_failed) = runtime::brief::load_snapshot(&read_json(snap_path)?)?;
+        if args.check && snap_failed.is_none() {
+            return Err("snapshot missing check_failed semantic flag for --check".into());
+        }
+        let text = if args.format == 1 {
+            runtime::brief::render_json(&summary, args.budget_bytes)?
+        } else {
+            runtime::brief::render_md(&summary, args.budget_bytes)?
+        };
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        return Ok(u8::from(args.check && snap_failed.unwrap_or(false)));
+    }
     let root = args
         .path
         .as_deref()
         .unwrap_or(Path::new("."))
         .canonicalize()?;
+    if args.capture_evidence {
+        let receipt_path = args
+            .receipt
+            .as_deref()
+            .ok_or("--capture-evidence requires --receipt FILE")?;
+        let out = runtime::debt::capture_evidence(&root, read_json(receipt_path)?)?;
+        let text = output::canonical(&out)?;
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        return Ok(0);
+    }
     let previous = args
         .baseline
         .as_deref()
@@ -138,12 +233,107 @@ fn run() -> Result<u8> {
     let current = ratchet::counts(&scan.findings);
     let diff = ratchet::compare(previous.as_ref(), &current);
     let regressed = !diff["new"].is_empty() || !diff["worsened"].is_empty();
+    if args.debt {
+        let ledger = runtime::debt::build(
+            &inv.root,
+            &inv,
+            &scan.shortcuts,
+            &scan.findings,
+            &diff,
+            args.as_of.as_deref(),
+        )?;
+        let text = if args.format == 1 {
+            output::canonical(&ledger)?
+        } else {
+            runtime::debt::render_md(&ledger)
+        };
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        let s = &ledger["summary"];
+        let failed = s["no_trigger"].as_u64().unwrap_or(0) > 0
+            || s["trigger_met"].as_u64().unwrap_or(0) > 0
+            || (previous.is_some() && regressed);
+        return Ok(u8::from(args.check && failed));
+    }
+    if args.diff {
+        let diff_data = runtime::impact::build(
+            &inv.root,
+            &inv,
+            &graph,
+            &scan.findings,
+            &diff,
+            runtime::impact::DiffSpec {
+                base: args.base.as_deref(),
+                head: args.head.as_deref(),
+                changed_files0: args.changed_files0.as_deref(),
+            },
+        )?;
+        let text = if args.format == 1 {
+            output::canonical(&diff_data)?
+        } else {
+            runtime::impact::render_md(&diff_data)
+        };
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        let failed = if previous.is_some() {
+            regressed
+        } else {
+            diff_data["findings"].as_array().is_some_and(|arr| {
+                arr.iter().any(|f| {
+                    f["severity"] == "high"
+                        || matches!(
+                            f["rule"].as_str(),
+                            Some("gate.paper-linter" | "ledger.no-trigger")
+                        )
+                })
+            })
+        };
+        return Ok(u8::from(args.check && failed));
+    }
     let score = score::score(&inv, &graph, &scan, regressed, &data)?;
+    let failed = if previous.is_some() {
+        regressed
+    } else {
+        scan.findings
+            .iter()
+            .any(|f| matches!(f.key.rule.as_str(), "gate.paper-linter" | "ledger.no-trigger"))
+    };
+    if args.snapshot {
+        let summary = runtime::brief::build(
+            &inv.root,
+            &inv,
+            &graph,
+            &scan.findings,
+            &scan.shortcuts,
+            &diff,
+            &score,
+        )?;
+        let text = runtime::brief::render_snapshot(&summary, failed)?;
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        return Ok(0);
+    }
+    if args.brief {
+        let summary = runtime::brief::build(
+            &inv.root,
+            &inv,
+            &graph,
+            &scan.findings,
+            &scan.shortcuts,
+            &diff,
+            &score,
+        )?;
+        let text = if args.format == 1 {
+            runtime::brief::render_json(&summary, args.budget_bytes)?
+        } else {
+            runtime::brief::render_md(&summary, args.budget_bytes)?
+        };
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        return Ok(u8::from(args.check && failed));
+    }
     if let Some(path) = args.write {
         output::save(&path, &ratchet::baseline(&current))?;
     }
-    let text = if args.json {
-        output::canonical(&json!({
+    let text = match args.format {
+        2 => output::canonical(&runtime::sarif::build(&scan.findings))?,
+        1 => output::canonical(&json!({
             "schema_version": "2.0",
             "revision": inv.revision,
             "workspaces": inv.spaces.values().collect::<Vec<_>>(),
@@ -154,19 +344,10 @@ fn run() -> Result<u8> {
             "verified_score": score.total,
             "unknown_potential": score.unknown,
             "maturity": score.maturity,
-        }))?
-    } else {
-        output::markdown(&inv.root, &score, &graph, &scan.findings, &diff)
+        }))?,
+        _ => output::markdown(&inv.root, &score, &graph, &scan.findings, &diff),
     };
     std::io::stdout().lock().write_all(text.as_bytes())?;
-    let failed = if previous.is_some() {
-        regressed
-    } else {
-        graph
-            .findings
-            .iter()
-            .any(|f| f.key.rule == "gate.paper-linter")
-    };
     Ok(u8::from(args.check && failed))
 }
 fn main() -> ExitCode {

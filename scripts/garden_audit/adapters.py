@@ -5,6 +5,7 @@ from .discovery import STACK
 from .lexing import foreign_source, python_source
 from .models import Finding
 from .python_rules import inspect_python
+from .shortcuts import ShortcutRecord, parse_shortcut
 
 
 JS = {'.ts', '.js', '.tsx', '.jsx', '.mjs', '.cjs', '.vue'}
@@ -128,8 +129,9 @@ def is_doc_comment(comment):
             or (comment.startswith('/**') and not comment.startswith('/***') and comment != '/**/'))
 
 
-def findings(inventory, limit):
+def inspect_all(inventory, limit):
     found = []
+    shortcuts = []
     dirs = Counter()
     agents = any(f.path.name == 'AGENTS.md' and f.role == 'prod' for f in inventory.files.values())
     for item in inventory.files.values():
@@ -163,7 +165,14 @@ def findings(inventory, limit):
         comment_lines = set()
         for offset, comment in src.comments:
             start = src.line(offset)
-            if not (start == 1 and comment.startswith('#!')) and not is_doc_comment(comment):
+            sym = symbol(offset)
+            shortcut = parse_shortcut(comment)
+            if shortcut is not None:
+                ceiling, trigger = shortcut
+                shortcuts.append(ShortcutRecord(item.workspace, item.rel, start, sym, ceiling, trigger))
+                if not trigger:
+                    emit('ledger.no-trigger', start, sym, (ceiling or 'shortcut')[:80], 'high')
+            elif not (start == 1 and comment.startswith('#!')) and not is_doc_comment(comment):
                 comment_lines.update(range(start, start + len(comment.splitlines())))
             directives = []
             if path.suffix == '.py':
@@ -174,13 +183,17 @@ def findings(inventory, limit):
                 directives = [('go.bare-nolint', r'^//\s*nolint\b(?!:)')]
             for rule, pattern in directives:
                 if re.search(pattern, comment):
-                    emit(rule, start, symbol(offset), comment.strip(), 'high')
+                    emit(rule, start, sym, comment.strip(), 'high')
             if path.name != 'audit-slop.py' and 'garden_audit' not in path.parts:
                 for m in re.finditer(r'\b(?:TO' + r'DO|FIX' + r'ME|HACK)\b', comment):
-                    emit('repo.debt-marker', src.line(offset + m.start()), symbol(offset), m[0])
+                    emit('repo.debt-marker', src.line(offset + m.start()), sym, m[0])
         if len(comment_lines) > .05 * sum(bool(line.strip()) for line in lines):
             emit('repo.comment-ratio', 1, '<file>', 'comment lines')
     for (workspace, directory), count in dirs.items():
         if count >= 20:
             found.append(Finding('repo.flat-directory', workspace, directory, '<directory>', 'files', 1, 'warning'))
-    return found
+    return found, sorted(shortcuts)
+
+
+def findings(inventory, limit):
+    return inspect_all(inventory, limit)[0]

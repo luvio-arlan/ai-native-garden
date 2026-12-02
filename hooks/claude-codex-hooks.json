@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/garden_hook.py\" SessionStart",
+            "timeout": 5,
+            "statusMessage": "Loading garden brief..."
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/garden_hook.py\" SubagentStart",
+            "timeout": 5,
+            "statusMessage": "Loading workspace brief..."
+          }
+        ]
+      }
+    ]
+  }
+}

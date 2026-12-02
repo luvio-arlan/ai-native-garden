@@ -1,0 +1,31 @@
+{
+  "name": "ai-native-garden",
+  "version": "4.0.0",
+  "author": "luvio-arlan",
+  "repository": "https://github.com/luvio-arlan/ai-native-garden",
+  "license": "MIT",
+  "description": "Less code, harder gates. Daily reuse-first minimalism fused with 34ms Rust/Python CI call-graph auditing, Paper Linter detection, and symbol-keyed ratchets.",
+  "skills": [
+    ".",
+    "skills/garden-review",
+    "skills/garden-audit",
+    "skills/garden-transform"
+  ],
+  "hosts": {
+    "claude": {
+      "marketplace": ".claude-plugin/marketplace.json",
+      "plugin": ".claude-plugin/plugin.json",
+      "hooks": "hooks/claude-codex-hooks.json",
+      "events": ["SessionStart", "SubagentStart"]
+    },
+    "codex": {
+      "plugin": ".codex-plugin/plugin.json",
+      "hooks": "hooks/claude-codex-hooks.json",
+      "events": ["SessionStart", "SubagentStart"]
+    },
+    "opencode": {
+      "plugin": ".opencode/plugins/ai-native-garden.mjs",
+      "events": ["session.created"]
+    }
+  }
+}

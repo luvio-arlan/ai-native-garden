@@ -3,6 +3,7 @@ use crate::{
     inventory::{language, parent, File, Inventory},
     model::{Finding, Result},
     python::{self, Imports},
+    runtime::{parse_shortcut, ShortcutRecord},
     source::Source,
 };
 use rayon::prelude::*;
@@ -10,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Inspection {
     pub findings: Vec<Finding>,
+    pub shortcuts: Vec<ShortcutRecord>,
     pub stdlib: BTreeSet<String>,
 }
 
@@ -24,8 +26,9 @@ fn file(
     f: &File,
     agents: bool,
     limit: usize,
-) -> Result<(Vec<Finding>, Option<Imports>)> {
+) -> Result<(Vec<Finding>, Vec<ShortcutRecord>, Option<Imports>)> {
     let mut found = vec![];
+    let mut shortcuts = vec![];
     let mut emit = |rule: &str, line: usize, symbol: &str, token: &str, severity: &str| {
         found.push(Finding::new(
             rule,
@@ -43,7 +46,7 @@ fn file(
         emit("repo.tracked-secret", 1, "<file>", name, "high");
     }
     if f.role != "prod" {
-        return Ok((found, None));
+        return Ok((found, shortcuts, None));
     }
     if agents
         && (matches!(name, "CLAUDE.md" | ".cursorrules")
@@ -55,7 +58,7 @@ fn file(
         emit("repo.bloated-agents", 1, "<file>", name, "warning");
     }
     if language(ext).is_none() {
-        return Ok((found, None));
+        return Ok((found, shortcuts, None));
     }
     let text = inv.text(&f.rel)?;
     if text.lines().count() > limit {
@@ -71,10 +74,28 @@ fn file(
     let mut lines = BTreeSet::new();
     for &(pos, comment) in &src.comments {
         let start = src.line(pos);
-        if (start != 1 || !comment.starts_with("#!")) && !is_doc_comment(comment) {
+        let sym = foreign::symbol(&scopes, pos);
+        if let Some((ceiling, trigger)) = parse_shortcut(comment) {
+            shortcuts.push(ShortcutRecord {
+                workspace: f.workspace.clone(),
+                rel_path: f.rel.clone(),
+                line: start,
+                symbol: sym.to_owned(),
+                ceiling: ceiling.clone(),
+                trigger: trigger.clone(),
+            });
+            if trigger.is_empty() {
+                let raw_tok = if ceiling.is_empty() {
+                    "shortcut"
+                } else {
+                    ceiling.as_str()
+                };
+                let tok: String = raw_tok.chars().take(80).collect();
+                emit("ledger.no-trigger", start, sym, &tok, "high");
+            }
+        } else if (start != 1 || !comment.starts_with("#!")) && !is_doc_comment(comment) {
             lines.extend(start..start + comment.lines().count());
         }
-        let sym = foreign::symbol(&scopes, pos);
         let ts_ignore = re!(
             r"^(?://|/\*)\s*(?:@ts-(?:ignore|expect-error)|eslint-disable(?:-next-line|-line)?)(?:\s*\*/)?\s*$"
         );
@@ -120,7 +141,7 @@ fn file(
             "warning",
         );
     }
-    Ok((found, imports))
+    Ok((found, shortcuts, imports))
 }
 
 impl Inspection {
@@ -135,11 +156,13 @@ impl Inspection {
             .map(|f| file(inv, f, agents, limit))
             .collect::<Result<Vec<_>>>()?;
         let mut findings = Vec::new();
+        let mut shortcuts = Vec::new();
         let mut dirs = BTreeMap::new();
         let mut local: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         let mut imports = Vec::new();
-        for (f, (hits, modules)) in inv.files.iter().zip(results) {
+        for (f, (hits, scs, modules)) in inv.files.iter().zip(results) {
             findings.extend(hits);
+            shortcuts.extend(scs);
             if f.role == "prod" && language(f.ext()).is_some() {
                 *dirs.entry((&f.workspace, parent(&f.rel))).or_insert(0) += 1;
             }
@@ -175,6 +198,11 @@ impl Inspection {
                 stdlib.remove(w);
             }
         }
-        Ok(Self { findings, stdlib })
+        shortcuts.sort();
+        Ok(Self {
+            findings,
+            shortcuts,
+            stdlib,
+        })
     }
 }

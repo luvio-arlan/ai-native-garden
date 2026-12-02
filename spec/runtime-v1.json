@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "engine_version": "4.0.0",
+  "encoding": "utf-8",
+  "newline": "LF",
+  "json_format": {
+    "sort_keys": true,
+    "indent": 2,
+    "ensure_ascii": false,
+    "trailing_newline": true
+  },
+  "exit_codes": {
+    "0": "success or --check passed",
+    "1": "--check detected regression, paper-linter, or no-trigger shortcut",
+    "2": "usage error, unreadable path, invalid schema, or budget too small"
+  },
+  "modes": {
+    "audit": {
+      "schema_version": "2.0",
+      "formats": ["md", "json", "sarif"],
+      "baseline_versions_accepted": ["2.0", "2.1"]
+    },
+    "brief": {
+      "schema_version": "1.0",
+      "formats": ["md", "json"],
+      "default_budget_bytes": 2048,
+      "min_budget_bytes": 256,
+      "drop_order": ["reuse_tail", "debt_detail", "next_detail"]
+    },
+    "diff": {
+      "schema_version": "1.0",
+      "formats": ["md", "json"],
+      "max_callers_per_symbol": 20
+    },
+    "debt": {
+      "schema_version": "1.0",
+      "formats": ["md", "json"],
+      "shortcut_prefixes": ["garden:shortcut:", "shortcut:"],
+      "statuses": ["no-trigger", "trigger-met", "unverified"]
+    },
+    "snapshot": {
+      "schema_version": "1.0",
+      "max_hot_bytes": 16384
+    }
+  }
+}

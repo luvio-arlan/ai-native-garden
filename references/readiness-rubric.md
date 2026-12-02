@@ -125,22 +125,28 @@
 ## 4. CLI 用法 · Usage
 
 ```sh
-python3 scripts/audit-slop.py <repo-root>                                  # Markdown 报告
-python3 scripts/audit-slop.py <repo-root> --format json                    # 机器可读
-python3 scripts/audit-slop.py <repo-root> --evidence .garden-evidence.json # 注入运行证据
+python3 scripts/audit-slop.py <repo-root>                                  # Markdown 审计报告
+python3 scripts/audit-slop.py <repo-root> --format json|sarif              # JSON / SARIF 2.1.0
+python3 scripts/audit-slop.py <repo-root> --brief --budget-bytes 2048      # SessionStart 极速双地图
+python3 scripts/audit-slop.py <repo-root> --snapshot > .garden-hot.json    # 生成 <=16 KiB 热快照
+python3 scripts/audit-slop.py --brief --from .garden-hot.json              # 超大仓零遍历 <5ms 快路径
+python3 scripts/audit-slop.py <repo-root> --diff --base main --head HEAD   # PR 符号影响面 + #NNN 编号
+python3 scripts/audit-slop.py <repo-root> --debt --as-of 2026-12-01 --check # 统一 Ratchet + 捷径账本
+python3 scripts/audit-slop.py <repo-root> --capture-evidence --receipt r.json # 收据转 --evidence JSON
 python3 scripts/audit-slop.py <repo-root> --write-baseline .garden-baseline.json
 python3 scripts/audit-slop.py <repo-root> --baseline .garden-baseline.json --check
-python3 scripts/audit-slop.py <repo-root> --limit 600                      # 巨型文件阈值
 ```
 
 | 参数 | 作用 | 关键约束 |
 |---|---|---|
 | `--limit N` | 巨型文件行阈值，默认 `800` | `N < 1` → exit 2 |
-| `--format md\|json` | 输出格式，默认 `md` | JSON 键排序、UTF-8、缩进 2，稳定可比 |
-| `--evidence FILE` | 合并同 revision 证据 | 见 §3；非法类型 → exit 2 |
-| `--baseline FILE` | 对比基线，只报新增/恶化 | 需 `schema_version: "2.0"` |
-| `--write-baseline FILE` | 原子写入当前快照（临时文件 + `os.replace`） | 唯一写盘动作 |
-| `--check` | 仅退出码门禁 | 不带 `--check` 时**恒返回 0** |
+| `--format md\|json\|sarif` | 输出格式，默认 `md` | `sarif` 仅支持审计模式；JSON 键排序、UTF-8、末尾 LF |
+| `--brief` / `--snapshot` / `--from FILE` | 会话简报与热快照快路径 | `--budget-bytes >= 256`（默认 `2048`）；`--from` 跳过全仓扫描 |
+| `--diff` / `--base` / `--changed-files0` | 变更符号调用方与测试影响面 | 稳定 `#NNN` 编号；动态分派诚实标 `not_checked` |
+| `--debt` / `--as-of YYYY-MM-DD` | 统一 Ratchet + `garden:shortcut:` 账本 | 无 `--as-of` 不读系统时间；`no-trigger`/`trigger-met` 触发 `--check` |
+| `--capture-evidence --receipt FILE` | 可信收据转 `--evidence` JSON | 只转化不执行命令；错 revision 或 `tree_dirty` 不授证 |
+| `--baseline FILE` / `--write-baseline FILE` | 对比/写入符号级基线（兼容 `2.0`/`2.1`） | 原子写入（临时文件 + `os.replace`） |
+| `--check` | 退出码门禁（0 通过 / 1 阻断 / 2 用法错） | 无基线时阻断 `gate.paper-linter` 与 `ledger.no-trigger` |
 
 ### 退出码（精确语义）
 
