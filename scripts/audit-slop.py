@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = '4.0.0'
+VERSION = '4.1.0'
 
 
 def parse_engine(argv):
@@ -40,13 +40,13 @@ def find_rust_binary():
     return shutil.which('garden-audit')
 
 
-MAJOR_PREFIX = 'garden-audit ' + VERSION.split('.')[0] + '.'
+MINOR_PREFIX = 'garden-audit ' + '.'.join(VERSION.split('.')[:2]) + '.'
 
 
 def is_compatible_rust_binary(binary):
     try:
         proc = subprocess.run([binary, '--version'], capture_output=True, text=True, timeout=2, check=False)
-        return proc.returncode == 0 and proc.stdout.strip().startswith(MAJOR_PREFIX)
+        return proc.returncode == 0 and proc.stdout.strip().startswith(MINOR_PREFIX)
     except (OSError, subprocess.SubprocessError):
         return False
 
@@ -62,7 +62,7 @@ def dispatch(argv):
             if is_compatible_rust_binary(binary):
                 os.execv(binary, [binary, *forwarded])
             if engine == 'rust':
-                print('audit-slop: Rust engine version mismatch (expected ' + MAJOR_PREFIX + 'x). Upgrade via `sh install.sh --with-rust`.', file=sys.stderr)
+                print('audit-slop: Rust engine version mismatch (expected ' + MINOR_PREFIX + 'x). Upgrade via `sh install.sh --with-rust`.', file=sys.stderr)
                 return 2
         elif engine == 'rust':
             print('audit-slop: Rust engine not found. Install via `sh install.sh --with-rust` or `cargo build --release --manifest-path rust/Cargo.toml`.', file=sys.stderr)

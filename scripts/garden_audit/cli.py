@@ -6,7 +6,7 @@ import tempfile
 from dataclasses import asdict
 from pathlib import Path
 
-from . import adapters, brief, debt, impact, ratchet, sarif, scoring
+from . import adapters, brief, debt, impact, prose, ratchet, sarif, scoring
 from .discovery import Inventory
 from .gates import Gates
 from .models import AuditReport
@@ -70,8 +70,10 @@ def main(argv=None):
     parser.add_argument('--snapshot', action='store_true')
     parser.add_argument('--diff', action='store_true')
     parser.add_argument('--debt', action='store_true')
+    parser.add_argument('--prose', action='store_true')
     parser.add_argument('--capture-evidence', action='store_true')
     parser.add_argument('--budget-bytes', type=int, default=2048)
+    parser.add_argument('--prose-budget-bytes', type=int, default=None)
     parser.add_argument('--base', type=str, default=None)
     parser.add_argument('--head', type=str, default=None)
     parser.add_argument('--as-of', type=str, default=None)
@@ -80,13 +82,18 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
     try:
-        modes = sum(bool(x) for x in (args.brief, args.snapshot, args.diff, args.debt, args.capture_evidence))
+        modes = sum(bool(x) for x in (args.brief, args.snapshot, args.diff, args.debt, args.prose, args.capture_evidence))
         if modes > 1:
-            raise ValueError('mutually exclusive mode flags: --brief, --snapshot, --diff, --debt, --capture-evidence')
+            raise ValueError('mutually exclusive mode flags: --brief, --snapshot, --diff, --debt, --prose, --capture-evidence')
         if args.format == 'sarif' and modes > 0:
             raise ValueError('--format sarif is only supported in audit mode')
         if args.budget_bytes < 256:
             raise ValueError('expected --budget-bytes >= 256')
+        if args.prose_budget_bytes is not None:
+            if not args.prose:
+                raise ValueError('--prose-budget-bytes requires --prose')
+            if args.prose_budget_bytes < 1:
+                raise ValueError('expected --prose-budget-bytes >= 1')
         from_snap = getattr(args, 'from')
         if from_snap is not None:
             if not args.brief:
@@ -119,6 +126,12 @@ def main(argv=None):
             sys.stdout.write(canonical(ledger) if args.format == 'json' else debt.render_debt_md(ledger))
             s = ledger['summary']
             failed = bool(s['no_trigger'] or s['trigger_met'] or (previous is not None and (s['ratchet_new'] or s['ratchet_worsened'])))
+            return int(args.check and failed)
+        if args.prose:
+            report_prose = prose.build_prose(root, inv, items, args.prose_budget_bytes)
+            sys.stdout.write(canonical(report_prose) if args.format == 'json' else prose.render_prose_md(report_prose))
+            s = report_prose['summary']
+            failed = bool(s['duplicate_rules'] or s['bloated_agents'] or s['budget_exceeded'])
             return int(args.check and failed)
         if args.diff:
             diff_data = impact.build_diff(root, inv, graph, items, delta, args.base, args.head, args.changed_files0)

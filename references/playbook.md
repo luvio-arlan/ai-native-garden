@@ -6,7 +6,7 @@
 
 | 来源 | 一句话主张 | 本手册落点 |
 |---|---|---|
-| Lauren Tan《All Code Is Slop (Except Mine)》 | 代码库是 Agent 权重最高的上下文；生成成本归零后，瓶颈只剩验证 | §1 金字塔 · §2 决策树 · §5 棘轮 |
+| Lauren Tan《All Code Is Slop》& `/no-prose` | 代码库是 Agent 权重最高的上下文；能入码的文字全删，余文须经盲法消融自证 | §1 金字塔 · §5 棘轮 · §7 瘦身 · `prose-ablation.md` |
 | OpenAI Harness Engineering | 不换模型，换鞍具：小步任务 + 可自证闭环 + 约束即上下文 | §2 决策树 · §6 负样本 |
 | Mitchell Hashimoto《Engineer the Harness》 | 鞍具本身是产品：可复现、可隔离、确定性优先于提示词 | §4 单一门禁 · §5 棘轮 |
 | Anthropic / Boris Cherny Effective Harnesses | 规则文件是地图不是手册；Agent 必须能自己证明自己过了 | §7 AGENTS.md 瘦身 |
@@ -187,15 +187,14 @@ const WATCH_COUNT_RATCHET = { "src/views/Legacy/Monolith.vue": 4 };
 
 ---
 
-## 7. AGENTS.md 60 秒瘦身清单
+## 7. 规则与文档瘦身清单（Prose-to-Code Diet）
 
-`AGENTS.md` 是地图，不是手册。每月或每个里程碑过一遍：
+`AGENTS.md` 是地图，不是手册。先跑 `garden-audit . --prose` 盘点全部规则/技能/规范文件的精确字节数，再按 [prose-ablation.md](./prose-ablation.md) 执行三类分诊与盲法消融：
 
-- [ ] 细则是否已被 lint / 类型 / 门禁 100% 强制？→ **删细则，只留命令入口**。
-- [ ] 是否有架构全貌或业务长段落？→ **移入 `docs/`，此处只留 1 行链接**。
-- [ ] 是否存在 `CLAUDE.md` / `.cursor/rules/*` / `.cursorrules` 独立副本？→ **删除或改为指向 `AGENTS.md` 的符号链接，保持单一真源**。
-- [ ] 每条约束是否 ≤ 2 行、可执行、无形容词？→ 否则重写。
-- [ ] 全文能否 60 秒读完、零自相矛盾、零过时命令？→ 否则重写。
+- [ ] **复述代码或类型**（目录树、签名、配置说明）？→ **直接删除**。
+- [ ] **可机械化强制执行**？→ **先编译进 L1–L3 门禁，验证红灯后删文，只留命令入口**。
+- [ ] 是否存在 `CLAUDE.md` / `GEMINI.md` / `.cursorrules` / `.cursor/rules/*` / `.windsurfrules` 等独立副本？→ **删除或改 symlink 指向 `AGENTS.md`**。
+- [ ] **不可消减的人工判断**是否 ≤ 2 行、无形容词，且通过**盲法消融 + 预注册裁剪门槛**？→ 未达门槛或 0 次打开一律删除。
 - [ ] 是否写了「不要用 X」而仓库里到处是 X？→ **先清仓库，再改文档**（代码库即记忆）。
 
-收尾自检：`sh scripts/verify.sh` 全绿，`audit-slop.py --check` 零回退，`git status` 洁净。
+收尾自检：`sh scripts/verify.sh` 全绿，`audit-slop.py --prose --check` 与 `--baseline ... --check` 零回退，`git status` 洁净。

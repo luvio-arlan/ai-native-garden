@@ -3,7 +3,7 @@ use crate::{
     inventory::{language, parent, File, Inventory},
     model::{Finding, Result},
     python::{self, Imports},
-    runtime::{parse_shortcut, ShortcutRecord},
+    runtime::{parse_shortcut, prose::is_secondary_rule, ShortcutRecord},
     source::Source,
 };
 use rayon::prelude::*;
@@ -48,10 +48,7 @@ fn file(
     if f.role != "prod" {
         return Ok((found, shortcuts, None));
     }
-    if agents
-        && (matches!(name, "CLAUDE.md" | ".cursorrules")
-            || format!("/{}", f.rel).contains("/.cursor/rules/"))
-    {
+    if agents && is_secondary_rule(&f.rel, name) {
         emit("repo.duplicate-rules", 1, "<file>", name, "warning");
     }
     if name == "AGENTS.md" && inv.text(&f.rel)?.lines().count() > 200 {

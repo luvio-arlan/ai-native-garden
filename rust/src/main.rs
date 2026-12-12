@@ -26,7 +26,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP:&str="Usage: garden-audit [ROOT] [--limit N] [--format md|json|sarif]\n                    [--brief|--snapshot|--diff|--debt|--capture-evidence]\n                    [--from SNAP] [--budget-bytes N] [--base SHA] [--head SHA]\n                    [--changed-files0 FILE] [--as-of YYYY-MM-DD] [--receipt FILE]\n                    [--baseline FILE] [--write-baseline FILE] [--evidence FILE] [--check]\n\nAudit repository guardrails and readiness.\n\n  ROOT                   Repository directory (default: .)\n  --limit N              Maximum source lines (default: 800)\n  --format md|json|sarif Output format (default: md; sarif for audit mode)\n  --brief                Emit compact SessionStart brief\n  --snapshot             Emit <=16 KiB hot snapshot JSON for fast --brief --from\n  --from SNAP            Fast-path --brief from a saved snapshot (zero repo walk)\n  --diff                 Emit symbol caller/test impact for changed files\n  --debt                 Emit unified ratchet + shortcut debt ledger\n  --capture-evidence     Convert trusted runner --receipt FILE to evidence JSON\n  --budget-bytes N       UTF-8 byte budget for --brief (default: 2048, min: 256)\n  --base SHA             Git base revision for --diff\n  --head SHA             Git head revision for --diff (default: HEAD)\n  --changed-files0 FILE  NUL-delimited changed relative paths for --diff\n  --as-of YYYY-MM-DD     Deterministic date for shortcut trigger evaluation\n  --receipt FILE         Trusted step receipt JSON for --capture-evidence\n  --baseline FILE        Compare finding counts\n  --write-baseline FILE  Atomically save current counts\n  --evidence FILE        Load revision-matched run evidence\n  --check                Fail on a regression\n  --version              Print version\n  -h, --help             Print help";
+const HELP:&str="Usage: garden-audit [ROOT] [--limit N] [--format md|json|sarif]\n                    [--brief|--snapshot|--diff|--debt|--prose|--capture-evidence]\n                    [--from SNAP] [--budget-bytes N] [--prose-budget-bytes N]\n                    [--base SHA] [--head SHA] [--changed-files0 FILE]\n                    [--as-of YYYY-MM-DD] [--receipt FILE]\n                    [--baseline FILE] [--write-baseline FILE] [--evidence FILE] [--check]\n\nAudit repository guardrails and readiness.\n\n  ROOT                   Repository directory (default: .)\n  --limit N              Maximum source lines (default: 800)\n  --format md|json|sarif Output format (default: md; sarif for audit mode)\n  --brief                Emit compact SessionStart brief\n  --snapshot             Emit <=16 KiB hot snapshot JSON for fast --brief --from\n  --from SNAP            Fast-path --brief from a saved snapshot (zero repo walk)\n  --diff                 Emit symbol caller/test impact for changed files\n  --debt                 Emit unified ratchet + shortcut debt ledger\n  --prose                Inventory agent-facing prose files and UTF-8 byte sizes\n  --capture-evidence     Convert trusted runner --receipt FILE to evidence JSON\n  --budget-bytes N       UTF-8 byte budget for --brief (default: 2048, min: 256)\n  --prose-budget-bytes N Optional max total UTF-8 bytes for --prose --check\n  --base SHA             Git base revision for --diff\n  --head SHA             Git head revision for --diff (default: HEAD)\n  --changed-files0 FILE  NUL-delimited changed relative paths for --diff\n  --as-of YYYY-MM-DD     Deterministic date for shortcut trigger evaluation\n  --receipt FILE         Trusted step receipt JSON for --capture-evidence\n  --baseline FILE        Compare finding counts\n  --write-baseline FILE  Atomically save current counts\n  --evidence FILE        Load revision-matched run evidence\n  --check                Fail on a regression\n  --version              Print version\n  -h, --help             Print help";
 #[derive(Default)]
 struct Args {
     path: Option<PathBuf>,
@@ -36,9 +36,11 @@ struct Args {
     snapshot: bool,
     diff: bool,
     debt: bool,
+    prose: bool,
     capture_evidence: bool,
     from_snap: Option<PathBuf>,
     budget_bytes: usize,
+    prose_budget_bytes: Option<usize>,
     base: Option<String>,
     head: Option<String>,
     changed_files0: Option<PathBuf>,
@@ -71,7 +73,7 @@ impl Args {
             }
             match arg.as_str() {
                 "--version" => {
-                    println!("garden-audit 4.0.0 (rust)");
+                    println!("garden-audit 4.1.0 (rust)");
                     return Ok(None);
                 }
                 "-h" | "--help" => {
@@ -98,6 +100,10 @@ impl Args {
                     args.debt = true;
                     continue;
                 }
+                "--prose" => {
+                    args.prose = true;
+                    continue;
+                }
                 "--capture-evidence" => {
                     args.capture_evidence = true;
                     continue;
@@ -113,6 +119,7 @@ impl Args {
                     | "--format"
                     | "--from"
                     | "--budget-bytes"
+                    | "--prose-budget-bytes"
                     | "--base"
                     | "--head"
                     | "--changed-files0"
@@ -140,6 +147,13 @@ impl Args {
                     if args.budget_bytes < 256 {
                         return Err("expected --budget-bytes >= 256".into());
                     }
+                }
+                "--prose-budget-bytes" => {
+                    let n: usize = val.parse()?;
+                    if n == 0 {
+                        return Err("expected --prose-budget-bytes >= 1".into());
+                    }
+                    args.prose_budget_bytes = Some(n);
                 }
                 "--format" => {
                     args.format = match val.as_str() {
@@ -174,12 +188,16 @@ fn run() -> Result<u8> {
         + u8::from(args.snapshot)
         + u8::from(args.diff)
         + u8::from(args.debt)
+        + u8::from(args.prose)
         + u8::from(args.capture_evidence);
     if modes > 1 {
-        return Err("mutually exclusive mode flags: --brief, --snapshot, --diff, --debt, --capture-evidence".into());
+        return Err("mutually exclusive mode flags: --brief, --snapshot, --diff, --debt, --prose, --capture-evidence".into());
     }
     if args.format == 2 && modes > 0 {
         return Err("--format sarif is only supported in audit mode".into());
+    }
+    if args.prose_budget_bytes.is_some() && !args.prose {
+        return Err("--prose-budget-bytes requires --prose".into());
     }
     if let Some(snap_path) = args.from_snap.as_deref() {
         if !args.brief {
@@ -252,6 +270,21 @@ fn run() -> Result<u8> {
         let failed = s["no_trigger"].as_u64().unwrap_or(0) > 0
             || s["trigger_met"].as_u64().unwrap_or(0) > 0
             || (previous.is_some() && regressed);
+        return Ok(u8::from(args.check && failed));
+    }
+    if args.prose {
+        let report_prose =
+            runtime::prose::build(&inv.root, &inv, &scan.findings, args.prose_budget_bytes)?;
+        let text = if args.format == 1 {
+            output::canonical(&report_prose)?
+        } else {
+            runtime::prose::render_md(&report_prose)
+        };
+        std::io::stdout().lock().write_all(text.as_bytes())?;
+        let s = &report_prose["summary"];
+        let failed = s["duplicate_rules"].as_u64().unwrap_or(0) > 0
+            || s["bloated_agents"].as_u64().unwrap_or(0) > 0
+            || s["budget_exceeded"].as_bool().unwrap_or(false);
         return Ok(u8::from(args.check && failed));
     }
     if args.diff {

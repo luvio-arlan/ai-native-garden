@@ -88,6 +88,7 @@ class ArchguardTest(unittest.TestCase):
                 self.assertTrue((dest / 'hooks' / 'garden_hook.py').is_file())
                 self.assertTrue((dest / 'references' / 'playbook.md').is_file())
                 self.assertTrue((dest / 'references' / 'daily-driver.md').is_file())
+                self.assertTrue((dest / 'references' / 'prose-ablation.md').is_file())
                 self.assertTrue((dest / 'references' / 'large-repos.md').is_file())
                 self.assertFalse((dest / '.git').exists())
                 self.assertFalse((dest / 'tests').exists())
@@ -102,7 +103,7 @@ class ArchguardTest(unittest.TestCase):
             sat_cli = Path(tmp) / '.claude' / 'skills' / 'garden-review' / '..' / 'ai-native-garden' / 'scripts' / 'audit-slop.py'
             ver = subprocess.run([sys.executable, '-B', str(sat_cli), '--engine', 'python', '--version'], capture_output=True, text=True)
             self.assertEqual(ver.returncode, 0, ver.stderr)
-            self.assertIn('4.0.0', ver.stdout)
+            self.assertIn('4.1.0', ver.stdout)
             custom = Path(tmp) / '.agents' / 'skills' / 'garden-review'
             (custom / '.garden-managed').unlink()
             (custom / 'custom.txt').write_text('keep me', encoding='utf-8')

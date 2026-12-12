@@ -17,9 +17,11 @@ Follow core invariants in `ai-native-garden` (`SKILL.md`). Read-only: diagnose a
 ```sh
 garden-audit "<repo>" --format md
 garden-audit "<repo>" --debt --format md
+garden-audit "<repo>" --prose --format md
 # Zero-dep Python fallback:
 python3 "<skill-dir>/../ai-native-garden/scripts/audit-slop.py" "<repo>" --format md
 python3 "<skill-dir>/../ai-native-garden/scripts/audit-slop.py" "<repo>" --debt --format md
+python3 "<skill-dir>/../ai-native-garden/scripts/audit-slop.py" "<repo>" --prose --format md
 ```
 
 ## 2. Build the Causal Chain
@@ -27,11 +29,11 @@ python3 "<skill-dir>/../ai-native-garden/scripts/audit-slop.py" "<repo>" --debt 
 Never just dump raw lint lines. Connect machine evidence into a causal chain:
 `Limiting capability → Missing / Paper Gate → Broken CI edge → Highest-leverage P0 repair`.
 
-For critical paths (auth, money, data writes, shared state, entrypoints), read the real code flow end to end; on large repos, go deep where failure costs most and explicitly declare unread slices under `Not checked:`.
+For critical paths (auth, money, data writes, shared state, entrypoints), read the real code flow end to end and surface **implicit invariants** (prove/assert them or give a concrete failing counterexample); on large repos, go deep where failure costs most and explicitly declare unread slices under `Not checked:`.
 
 ## 3. Output Format
 
 1. `What this repo does:` (2–3 sentences, scale profile: Small vs. Large/Monorepo, assumed load).
-2. Readiness summary (`L1`–`L5`, `verified / 100`, `unknown_potential`, Paper Linters, Shortcut Debt).
+2. Readiness summary (`L1`–`L5`, `verified / 100`, `unknown_potential`, Paper Linters, Shortcut Debt, Prose context tax in bytes).
 3. Ranked findings (**Must fix** / **Should fix** / **Nice to have**, ≤ 20 items, stable `#NNN` IDs, each with **Fact / Problem / Fix / If skipped**).
 4. `Verdict:` exact first PR to open + `Not checked:`.

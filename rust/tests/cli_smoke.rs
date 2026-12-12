@@ -8,8 +8,12 @@ fn cli_version_and_invalid_as_of_rejected() -> io::Result<()> {
     assert!(ver.status.success());
     assert_eq!(
         String::from_utf8_lossy(&ver.stdout).trim(),
-        "garden-audit 4.0.0 (rust)"
+        "garden-audit 4.1.0 (rust)"
     );
+    let zero_prose = Command::new(bin)
+        .args([".", "--prose", "--prose-budget-bytes", "0"])
+        .output()?;
+    assert_eq!(zero_prose.status.code(), Some(2));
     let unicode_date = Command::new(bin)
         .args([".", "--debt", "--as-of", "\u{ff12}\u{ff10}\u{ff12}\u{ff16}-01-01"])
         .output()?;

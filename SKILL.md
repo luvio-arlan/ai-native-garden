@@ -11,7 +11,7 @@ license: MIT
 compatibility: Zero-dep Python 3.8+ built-in; auto-accelerates with optional native Rust binary `garden-audit`.
 metadata:
   author: luvio-arlan
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # ai-native-garden
@@ -34,7 +34,7 @@ Derive the active mode from repository facts and task scope — never invent sub
 
 ## 2. Daily Trim Discipline & The Four Uncuttables
 
-Start every session by reading the deterministic brief (`garden-audit --brief` or `python3 "<skill-dir>/scripts/audit-slop.py" "<repo>" --brief`). Before editing, grep all callers of what you touch and fix root causes once in shared code. Answer three questions in order and stop at the first yes:
+Start every session by reading the deterministic brief (`garden-audit --brief` or `python3 "<skill-dir>/scripts/audit-slop.py" "<repo>" --brief`). On ambiguous or multi-file tasks, restate goals, root problem, and non-goals in 2 lines before editing. Before editing, grep all callers of what you touch and fix root causes once in shared code. Answer three questions in order and stop at the first yes:
 
 1. **Must it exist?** Drop unrequested options, abstractions, wrappers, helpers, and speculative config. Deletion beats addition.
 2. **Already in this repo?** Reuse existing helpers, components, and safe primitives listed in `--brief`.
@@ -56,12 +56,13 @@ Prove every non-trivial change at the **lowest tier that catches breakage** (1 f
 | :--- | :--- | :--- |
 | **`T0`** | Any new branch, loop, parser, bug fix, or script | 1 focused test or assertion covering the edge case |
 | **`T1`** | Touches persistence, wire/API schema, or shared primitive | Cross-boundary Golden Parity / DTO drift check |
-| **`T2`** | Touches concurrency, security, hot path, 4 Uncuttables, or new gate | `-race` / property / budget / Negative-Control red test |
+| **`T2`** | Touches concurrency, security, hot path, 4 Uncuttables, recurring/domain bug, or new gate | `-race` / property test (whole input space) / budget / Negative-Control red test |
 
 **Conflict Resolution (Law & YAGNI):**
 - **YAGNI guards entry; Deep Modules guard shape**: Only build a new L1 wrapper on **≥ 2nd recurrence** or **Four Uncuttables**.
 - **Structured Shortcuts**: Mark deliberate limits with single-line `// garden:shortcut: ceiling=<limit>, trigger=<upgrade>` (exempt from 5% prose comment cap; tracked by `--debt` and blocked if `trigger` is missing).
 - **Inverted Trust Pyramid**: `L1` API/DAG boundary (impossible to write) → `L2` Static/AST + Error-Driven fix hint (impossible to compile) → `L3` Shared blocking gate (impossible to pass) → `L4` Root `AGENTS.md` ≤ 60s (delete prose once enforced).
+- **Dual Kill-Switch**: L1–L3 guards must fail **red** under Negative-Control (else delete Paper Linter); L4 prose/skills must pass **3-way triage** (`Restates → delete`, `Enforceable → compile & delete`, `Judgment → blinded ablation with pre-registered prune rule`, else delete). Surface implicit invariants and prove them or produce a failing counterexample.
 
 ## 4. Scale-Aware 6-Phase Transform Protocol
 
@@ -75,7 +76,7 @@ Prove every non-trivial change at the **lowest tier that catches breakage** (1 f
 3. **Unify**: Single shared blocking gate (`scripts/verify.sh`); wire or delete Paper Linters; zero `continue-on-error` / skips.
 4. **Harden**: Encode L1–L2 guards with Error-Driven messages (`Why / What / Where`); prove each new guard **red** on a deliberate violation, then revert.
 5. **Prove**: Add `T1`/`T2` parity, concurrency/property, and isolated E2E tests for the active slice; capture revision-matched evidence.
-6. **Prune**: Delete enforced `AGENTS.md` prose, shrink ratchets, verify `audit-slop.py --baseline .garden-baseline.json --check` (`new = 0`, `worsened = 0`).
+6. **Prune**: Run `audit-slop.py "<repo>" --prose`, triage claims (`Restates / Enforceable / Judgment`), delete enforced prose and anything failing blinded ablation, shrink ratchets, and verify `--prose --check` + `--baseline .garden-baseline.json --check` (`new = 0`, `worsened = 0`).
 
 ## 5. Honest Footer & Progressive Disclosure
 
@@ -84,6 +85,7 @@ End every coding reply with one line (omitting `Proof` = unverified):
 
 Load under `<skill-dir>/references/` strictly on demand:
 - Daily trim ladder, caller-first bug fixes, shortcuts, honest footer → [references/daily-driver.md](./references/daily-driver.md)
+- Prose-to-code triage, blinded ablation, property escalation & surgical probes → [references/prose-ablation.md](./references/prose-ablation.md)
 - Six Laws, Error-Driven diagnostics, ratchet retirement, `AGENTS.md` diet → [references/playbook.md](./references/playbook.md)
 - Monorepos, affected-only CI, blast-radius & multi-PR rollout → [references/large-repos.md](./references/large-repos.md)
 - Deep Modules, TigerStyle bounds, budgets, semantic tokens → [references/architecture-and-performance.md](./references/architecture-and-performance.md)

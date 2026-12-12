@@ -18,7 +18,7 @@
   <strong>简体中文</strong> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>v4.0.0</code> · <code>双引擎：Rust + Python</code> · <code>MIT</code>
+  <code>v4.1.0</code> · <code>双引擎：Rust + Python</code> · <code>MIT</code>
 </p>
 
 ---
@@ -34,7 +34,7 @@
 
 ---
 
-## `ai-native-garden v4.0` 的降维打击
+## `ai-native-garden v4.1` 的降维打击
 
 **`剪 (Trim) → 证 (Prove) → 闸 (Gate) → 冻 (Freeze)`** 闭环工程底座：零主观强度开关（无 `lite/full/ultra`）、零前端看板冗余、全仓确定性机械证明。
 
@@ -61,6 +61,10 @@
     <tr>
       <td><strong>统一债务账本</strong><br/><sub><code>--debt</code> · 棘轮 + 捷径合一</sub></td>
       <td>同屏管理符号级棘轮（兼容 <code>2.0</code>/<code>2.1</code>）与结构化 <code>garden:shortcut: ceiling=..., trigger=...</code>（不计 5% 散文注释配额），缺 <code>trigger</code> 或到期直接红灯阻断。</td>
+    </tr>
+    <tr>
+      <td><strong>规则清零与盲法消融</strong><br/><sub><code>--prose</code> · L4 淘汰闭环</sub></td>
+      <td>毫秒级盘点全仓规则、Skill 与规范文档的精确 UTF-8 字节税（支持 CI <code>--prose-budget-bytes</code> 预算门禁）；三类分诊（复述删、可机检入码删、主观判断须过预注册盲法消融）+ 历史 Bug 升格属性测试。</td>
     </tr>
     <tr>
       <td><strong>30× 双引擎 + SARIF</strong><br/><sub>100% 原始字节一致</sub></td>
@@ -118,6 +122,7 @@ garden-audit . --snapshot > .garden-hot.json             # 生成 <=16 KiB 超�
 garden-audit --brief --from .garden-hot.json             # 零遍历快路径 (2.65 ms p95)
 garden-audit . --diff --base main --head HEAD            # 变更符号 -> 调用方 -> 关联测试 + #NNN 编号
 garden-audit . --debt --as-of 2026-12-01 --check         # 统一 Ratchet + 捷径账本门禁
+garden-audit . --prose --prose-budget-bytes 16384 --check # Agent 文本字节盘点 + 上下文预算门禁
 garden-audit . --format sarif                            # SARIF 2.1.0（直通 GitHub Code Scanning）
 garden-audit . --capture-evidence --receipt run.json     # 可信步骤收据转 --evidence JSON
 ```
@@ -163,6 +168,11 @@ Apple Silicon 真实冷进程实测（CI 强制验证 Rust 与 Python 100% 原�
       <td><a href="./references/daily-driver.md">daily-driver</a> · <a href="./references/playbook.md">playbook</a></td>
     </tr>
     <tr>
+      <td><strong>规则清零与盲法消融</strong></td>
+      <td><code>--prose</code> 三类分诊、预注册裁剪盲法消融、属性测试升格、隐式不变量与破局探针</td>
+      <td><a href="./references/prose-ablation.md">prose-ablation</a></td>
+    </tr>
+    <tr>
       <td><strong>大仓与 Monorepo 协议</strong></td>
       <td>强制先冻基线、单切片多 PR 推进、同入口 <code>--affected</code>/<code>--full</code> 分层门禁、热快照</td>
       <td><a href="./references/large-repos.md">large-repos</a></td>
@@ -199,7 +209,7 @@ Apple Silicon 真实冷进程实测（CI 强制验证 Rust 与 Python 100% 原�
 
 ## 思想源流 · Lineage
 
-- **核心启发**：Lauren Tan（[@poteto](https://github.com/poteto)）《All Code Is Slop (Except Mine)》· OpenAI / Anthropic / Hashimoto / Stripe *Harness Engineering* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?*
+- **核心启发**：Lauren Tan（[@poteto](https://github.com/poteto)）《All Code Is Slop (Except Mine)》&amp; `/no-prose` · OpenAI / Anthropic / Hashimoto / Stripe *Harness Engineering* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?*
 - **三模型异构共创**：由 **Gemini 4 Neon × GPT-6.2 Astra × Claude Opus 5.5** 协同架构、实现与交叉验证
 
 ## License

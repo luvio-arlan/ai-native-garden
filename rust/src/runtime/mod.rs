@@ -1,6 +1,7 @@
 pub mod brief;
 pub mod debt;
 pub mod impact;
+pub mod prose;
 pub mod sarif;
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]

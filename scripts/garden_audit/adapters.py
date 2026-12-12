@@ -5,6 +5,7 @@ from .discovery import STACK
 from .lexing import foreign_source, python_source
 from .models import Finding
 from .python_rules import inspect_python
+from .prose import is_secondary_rule
 from .shortcuts import ShortcutRecord, parse_shortcut
 
 
@@ -144,7 +145,7 @@ def inspect_all(inventory, limit):
             emit('repo.tracked-secret', 1, '<file>', path.name, 'high')
         if item.role != 'prod':
             continue
-        if agents and (path.name in ('CLAUDE.md', '.cursorrules') or '/.cursor/rules/' in '/' + item.rel):
+        if agents and is_secondary_rule(item.rel, path.name):
             emit('repo.duplicate-rules', 1, '<file>', path.name)
         if path.name == 'AGENTS.md' and len(inventory.text(item.rel).splitlines()) > 200:
             emit('repo.bloated-agents', 1, '<file>', 'AGENTS.md')

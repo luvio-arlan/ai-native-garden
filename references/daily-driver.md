@@ -17,6 +17,8 @@ python3 "<skill-dir>/scripts/audit-slop.py" "<repo>" --brief
 3. **现成复用目录（`Reuse:`）**：共享 helper、安全 Wrapper、组件、服务已按目录列出——**先用再造**。
 4. **债务与禁区（`Debt:`）**：是否存在 `ledger.no-trigger`、Paper Linter 或活跃 Ratchet。
 
+> **模糊需求先对齐（Goal Restatement）**：若需求存在歧义或将跨多文件改动，动手前先用 2 行复述「目标、真实问题与非目标」，避免写完再返工；显而易见的单点改动直接执行。
+
 ---
 
 ## 2. 最小完备决策阶梯（命中即停）
@@ -59,7 +61,9 @@ python3 "<skill-dir>/scripts/audit-slop.py" "<repo>" --brief
 | :--- | :--- | :--- |
 | **`T0`** | 新增分支、循环、解析器、金额/日期、Bug 修复、新脚本 | 1 条失败即红的精准单测或断言自检（纯文案/样式微调可免，须在页脚注明） |
 | **`T1`** | 改动持久化 Schema、API/DTO、双引擎/双端共享协议、导出原语 | 跨边界 Golden Parity 或 DTO 漂移测试 |
-| **`T2`** | 改动并发/锁、安全认证、热路径、四不剪、或新增 L1–L3 门禁 | `-race` / Property test / 性能预算断言 / Negative-Control 红灯自证 |
+| **`T2`** | 改动并发/锁、安全认证、热路径、四不剪、新 L1–L3 门禁，或**二次复发/输入域类 Bug** | `-race` / **Property Test（锁死整类输入）** / 性能预算断言 / Negative-Control 红灯自证 |
+
+> 需做规则文档清零、盲法消融或破局重审（100× 提速 / 砍半瘦身 / 隐式不变量证明）时，按需加载 [prose-ablation.md](./prose-ablation.md)。
 
 ### 4.2 结构化捷径（替代散文式 TODO）
 

@@ -1,7 +1,7 @@
 {
   "name": "ai-native-garden",
-  "version": "4.0.0",
-  "description": "Less code, harder gates. Daily reuse-first minimalism fused with 34ms Rust/Python CI call-graph auditing, Paper Linter detection, and symbol-keyed ratchets.",
+  "version": "4.1.0",
+  "description": "Less code, harder gates, zero dead prose. Daily reuse-first minimalism fused with sub-30ms Rust/Python CI call-graph auditing, Paper Linter & prose-budget gates, blinded ablation, and symbol-keyed ratchets.",
   "author": {
     "name": "luvio-arlan",
     "url": "https://github.com/luvio-arlan/ai-native-garden"

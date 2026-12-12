@@ -45,7 +45,7 @@ def build_sarif(findings):
                     'informationUri': REPO_URI,
                     'name': 'ai-native-garden',
                     'rules': [{'id': r} for r in rule_ids],
-                    'version': '4.0.0',
+                    'version': '4.1.0',
                 }
             },
         }],

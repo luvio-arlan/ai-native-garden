@@ -23,6 +23,6 @@ sh scripts/verify.sh
 
 - Core & satellite skills: `SKILL.md`, `skills/garden-{review,audit,transform}/SKILL.md`
 - Playbook, daily-driver & stack adapters: `references/`
-- Dual-engine runtime (`--brief`, `--diff`, `--debt`, `--capture-evidence`, `--snapshot`, `--format sarif`): `scripts/audit-slop.py`, `scripts/garden_audit/`, `rust/src/`, `spec/runtime-v1.json`
+- Dual-engine runtime (`--brief`, `--diff`, `--debt`, `--prose`, `--capture-evidence`, `--snapshot`, `--format sarif`): `scripts/audit-slop.py`, `scripts/garden_audit/`, `rust/src/`, `spec/runtime-v1.json`
 - Native host manifests & fail-open hooks: `distribution/hosts.json`, `tools/render_hosts.py`, `hooks/garden_hook.py`, `.claude-plugin/`, `.codex-plugin/`, `.opencode/`
 - Golden, bytes-parity & archguard tests: `tests/`

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "engine_version": "4.0.0",
+  "engine_version": "4.1.0",
   "encoding": "utf-8",
   "newline": "LF",
   "json_format": {
@@ -37,6 +37,12 @@
       "formats": ["md", "json"],
       "shortcut_prefixes": ["garden:shortcut:", "shortcut:"],
       "statuses": ["no-trigger", "trigger-met", "unverified"]
+    },
+    "prose": {
+      "schema_version": "1.0",
+      "formats": ["md", "json"],
+      "categories": ["rule", "skill", "spec"],
+      "check_fails_on": ["duplicate_rules", "bloated_agents", "budget_exceeded"]
     },
     "snapshot": {
       "schema_version": "1.0",

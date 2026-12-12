@@ -379,6 +379,33 @@ class AuditTest(unittest.TestCase):
         ev_ng = json.loads(self.cli('--capture-evidence', '--receipt', r_ng))
         self.assertNotIn('build_ok', ev_ng)
 
+    def test_prose_inventory_budget_and_expanded_duplicate_rules(self):
+        self.put('AGENTS.md', '单一真源。\n')
+        os.symlink(self.root / 'AGENTS.md', self.root / 'GEMINI.md')
+        self.put('skills/demo/SKILL.md', '---\nname: demo\n---\n# Demo\n')
+        self.put('docs/architecture.md', '# Arch\nKeep it deep.\n')
+        self.put('README.md', '# Ignored landing page\n')
+        data = json.loads(self.cli('--prose', '--format', 'json', '--check'))
+        self.assertEqual(data['schema_version'], '1.0')
+        self.assertEqual([r['rel_path'] for r in data['files']], ['skills/demo/SKILL.md', 'docs/architecture.md', 'AGENTS.md'])
+        total = data['summary']['total_bytes']
+        self.assertEqual(total, sum(len((self.root / r['rel_path']).read_text('utf-8').encode('utf-8')) for r in data['files']))
+        self.cli('--prose', '--prose-budget-bytes', str(total), '--check', status=0)
+        over = json.loads(self.cli('--prose', '--format', 'json', '--prose-budget-bytes', str(total - 1), '--check', status=1))
+        self.assertTrue(over['summary']['budget_exceeded'])
+        self.put('.github/copilot-instructions.md', 'duplicate prose\n')
+        dup = json.loads(self.cli('--prose', '--format', 'json', '--check', status=1))
+        self.assertEqual(dup['summary']['duplicate_rules'], 1)
+        dup_row = next(r for r in dup['files'] if r['rel_path'] == '.github/copilot-instructions.md')
+        self.assertEqual(dup_row['flags'], ['duplicate-rule'])
+        self.put('AGENTS.md', 'rule\n' * 201)
+        bloated = json.loads(self.cli('--prose', '--format', 'json', '--check', status=1))
+        self.assertEqual(bloated['summary']['bloated_agents'], 1)
+        self.cli('--prose-budget-bytes', '100', status=2)
+        self.cli('--prose', '--prose-budget-bytes', '0', status=2)
+        self.cli('--prose', '--format', 'sarif', status=2)
+        self.cli('--prose', '--brief', status=2)
+
 
 if __name__ == '__main__':
     unittest.main()

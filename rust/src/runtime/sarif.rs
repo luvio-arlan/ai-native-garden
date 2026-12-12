@@ -62,7 +62,7 @@ pub fn build(findings: &[Finding]) -> Value {
                     "informationUri": REPO_URI,
                     "name": "ai-native-garden",
                     "rules": rules,
-                    "version": "4.0.0",
+                    "version": "4.1.0",
                 }
             },
         }],

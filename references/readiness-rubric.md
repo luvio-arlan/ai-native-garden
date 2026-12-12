@@ -132,6 +132,7 @@ python3 scripts/audit-slop.py <repo-root> --snapshot > .garden-hot.json    # 生
 python3 scripts/audit-slop.py --brief --from .garden-hot.json              # 超大仓零遍历 <5ms 快路径
 python3 scripts/audit-slop.py <repo-root> --diff --base main --head HEAD   # PR 符号影响面 + #NNN 编号
 python3 scripts/audit-slop.py <repo-root> --debt --as-of 2026-12-01 --check # 统一 Ratchet + 捷径账本
+python3 scripts/audit-slop.py <repo-root> --prose --prose-budget-bytes 16384 --check # Agent 文本字节盘点与预算门禁
 python3 scripts/audit-slop.py <repo-root> --capture-evidence --receipt r.json # 收据转 --evidence JSON
 python3 scripts/audit-slop.py <repo-root> --write-baseline .garden-baseline.json
 python3 scripts/audit-slop.py <repo-root> --baseline .garden-baseline.json --check
@@ -144,6 +145,7 @@ python3 scripts/audit-slop.py <repo-root> --baseline .garden-baseline.json --che
 | `--brief` / `--snapshot` / `--from FILE` | 会话简报与热快照快路径 | `--budget-bytes >= 256`（默认 `2048`）；`--from` 跳过全仓扫描 |
 | `--diff` / `--base` / `--changed-files0` | 变更符号调用方与测试影响面 | 稳定 `#NNN` 编号；动态分派诚实标 `not_checked` |
 | `--debt` / `--as-of YYYY-MM-DD` | 统一 Ratchet + `garden:shortcut:` 账本 | 无 `--as-of` 不读系统时间；`no-trigger`/`trigger-met` 触发 `--check` |
+| `--prose` / `--prose-budget-bytes N` | 盘点规则/技能/规范文件精确字节数 | `N >= 1`；`duplicate-rule`、`bloated-agents` 或超预算触发 `--check` |
 | `--capture-evidence --receipt FILE` | 可信收据转 `--evidence` JSON | 只转化不执行命令；错 revision 或 `tree_dirty` 不授证 |
 | `--baseline FILE` / `--write-baseline FILE` | 对比/写入符号级基线（兼容 `2.0`/`2.1`） | 原子写入（临时文件 + `os.replace`） |
 | `--check` | 退出码门禁（0 通过 / 1 阻断 / 2 用法错） | 无基线时阻断 `gate.paper-linter` 与 `ledger.no-trigger` |

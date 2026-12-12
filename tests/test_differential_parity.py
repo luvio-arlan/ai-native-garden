@@ -20,7 +20,7 @@ class DifferentialParityTest(unittest.TestCase):
 
     def test_python_version_and_explicit_engine(self):
         out = self.run_raw([sys.executable, str(CLI), '--engine', 'python', '--version'])
-        self.assertEqual(out.strip(), b'garden-audit 4.0.0 (python)')
+        self.assertEqual(out.strip(), b'garden-audit 4.1.0 (python)')
 
     def test_invalid_engine_exits_2(self):
         self.run_raw([sys.executable, str(CLI), '--engine', 'bogus', str(ROOT)], expect=2)
@@ -36,6 +36,9 @@ class DifferentialParityTest(unittest.TestCase):
             ['--brief', '--format', 'json'],
             ['--brief', '--format', 'md', '--budget-bytes', '512'],
             ['--brief', '--format', 'json', '--budget-bytes', '1024'],
+            ['--prose', '--format', 'md'],
+            ['--prose', '--format', 'json'],
+            ['--prose', '--format', 'md', '--prose-budget-bytes', '200000', '--check'],
         ):
             py_out = self.run_raw([sys.executable, str(CLI), '--engine', 'python', str(ROOT), *extra])
             for threads in ('1', '4', '8'):
@@ -44,7 +47,7 @@ class DifferentialParityTest(unittest.TestCase):
                 self.assertEqual(py_out, rs_out, f'Byte mismatch for {extra} threads={threads}')
                 if '--format' in extra and extra[extra.index('--format') + 1] == 'json':
                     parsed = json.loads(rs_out.decode('utf-8'))
-                    expected_ver = '1.0' if '--brief' in extra else '2.0'
+                    expected_ver = '1.0' if ('--brief' in extra or '--prose' in extra) else '2.0'
                     self.assertEqual(parsed['schema_version'], expected_ver)
                 if '--format' in extra and extra[extra.index('--format') + 1] == 'sarif':
                     parsed = json.loads(rs_out.decode('utf-8'))
@@ -66,7 +69,10 @@ class DifferentialParityTest(unittest.TestCase):
             repo = Path(tmp) / 'synth'
             (repo / 'utils').mkdir(parents=True)
             (repo / 'app').mkdir(parents=True)
-            (repo / 'AGENTS.md').write_text('Single source.\n', encoding='utf-8')
+            (repo / 'AGENTS.md').write_text('Single source · 唯一真源.\n', encoding='utf-8')
+            (repo / 'GEMINI.md').write_text('Duplicate rule.\n', encoding='utf-8')
+            (repo / 'docs').mkdir()
+            (repo / 'docs' / 'spec.md').write_text('# Spec\nDetails.\n', encoding='utf-8')
             (repo / 'utils' / 'safe.ts').write_text(
                 '// garden:shortcut: ceiling=1000 rows, trigger=batch > 500\n'
                 'export function safeFetch(url: string) { return url; }\n'
@@ -118,7 +124,14 @@ class DifferentialParityTest(unittest.TestCase):
                 (['--diff', '--changed-files0', str(changed_f), '--format', 'md'], 0),
                 (['--diff', '--changed-files0', str(changed_f), '--check'], 1),
                 (['--capture-evidence', '--receipt', str(receipt_f)], 0),
+                (['--prose', '--format', 'md'], 0),
+                (['--prose', '--format', 'json'], 0),
+                (['--prose', '--format', 'md', '--prose-budget-bytes', '10', '--check'], 1),
+                (['--prose', '--format', 'json', '--prose-budget-bytes', '1024', '--check'], 1),
+                (['--prose', '--prose-budget-bytes', '0'], 2),
+                (['--prose-budget-bytes', '100'], 2),
                 (['--brief', '--debt'], 2),
+                (['--prose', '--brief'], 2),
             ):
                 py_out = self.run_raw([sys.executable, str(CLI), '--engine', 'python', str(repo), *extra], expect=code)
                 rs_out = self.run_raw([str(RUST_BIN), str(repo), *extra], expect=code)
@@ -128,17 +141,18 @@ class DifferentialParityTest(unittest.TestCase):
     def test_auto_dispatch_prefers_rust_and_falls_back(self):
         env_rust = dict(os.environ, GARDEN_AUDIT_BIN=str(RUST_BIN))
         ver_auto = self.run_raw([sys.executable, str(CLI), '--version'], env=env_rust)
-        self.assertEqual(ver_auto.strip(), b'garden-audit 4.0.0 (rust)')
+        self.assertEqual(ver_auto.strip(), b'garden-audit 4.1.0 (rust)')
         ver_py = self.run_raw([sys.executable, str(CLI), '--engine', 'python', '--version'], env=env_rust)
-        self.assertEqual(ver_py.strip(), b'garden-audit 4.0.0 (python)')
+        self.assertEqual(ver_py.strip(), b'garden-audit 4.1.0 (python)')
         with tempfile.TemporaryDirectory() as tmp:
-            fake_v3 = Path(tmp) / 'garden-audit'
-            fake_v3.write_text('#!/usr/bin/env sh\necho "garden-audit 3.0.0 (rust)"\n', encoding='utf-8')
-            fake_v3.chmod(0o755)
-            env_v3 = dict(os.environ, GARDEN_AUDIT_BIN=str(fake_v3))
-            ver_fb = self.run_raw([sys.executable, str(CLI), '--version'], env=env_v3)
-            self.assertEqual(ver_fb.strip(), b'garden-audit 4.0.0 (python)')
-            self.run_raw([sys.executable, str(CLI), '--engine', 'rust', '--version'], env=env_v3, expect=2)
+            for stale_ver in ('3.0.0', '4.0.0'):
+                fake = Path(tmp) / f'garden-audit-{stale_ver}'
+                fake.write_text(f'#!/usr/bin/env sh\necho "garden-audit {stale_ver} (rust)"\n', encoding='utf-8')
+                fake.chmod(0o755)
+                env_old = dict(os.environ, GARDEN_AUDIT_BIN=str(fake))
+                ver_fb = self.run_raw([sys.executable, str(CLI), '--version'], env=env_old)
+                self.assertEqual(ver_fb.strip(), b'garden-audit 4.1.0 (python)')
+                self.run_raw([sys.executable, str(CLI), '--engine', 'rust', '--version'], env=env_old, expect=2)
 
 
 if __name__ == '__main__':

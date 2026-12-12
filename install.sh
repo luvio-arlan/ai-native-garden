@@ -5,7 +5,7 @@ REPO_SLUG="luvio-arlan/ai-native-garden"
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 SKILL_NAME="ai-native-garden"
 SATELLITES="garden-review garden-audit garden-transform"
-VERSION="4.0.0"
+VERSION="4.1.0"
 
 MODE="global"
 PROJECT_DIR="."

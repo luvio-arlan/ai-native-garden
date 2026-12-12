@@ -10,7 +10,7 @@ license: MIT
 
 # garden-transform
 
-Follow `ai-native-garden` (`SKILL.md`), `references/playbook.md`, and `references/large-repos.md` (mandatory when `> 1` workspace or `≥ 50k LOC`).
+Follow `ai-native-garden` (`SKILL.md`), `references/playbook.md`, `references/prose-ablation.md`, and `references/large-repos.md` (mandatory when `> 1` workspace or `≥ 50k LOC`).
 
 ## 1. Classify Before Editing
 
@@ -24,7 +24,7 @@ Follow `ai-native-garden` (`SKILL.md`), `references/playbook.md`, and `reference
 3. **Unify**: wire one shared blocking gate (`scripts/verify.sh`); eliminate Paper Linters, `continue-on-error`, and silent skips.
 4. **Harden**: load matching stack adapter (`references/stacks/*`); encode L1/L2 guards with Error-Driven messages (`Why / What / Where`); **Negative-Control Proof** (deliberately break rule → verify exact rejection → revert).
 5. **Prove**: add `T1`/`T2` Golden Parity, DTO drift, concurrency/property, and budget tests; capture revision-matched evidence via `--capture-evidence`.
-6. **Prune**: delete prose from `AGENTS.md` now enforced in code, shrink touched ratchets, verify `--baseline .garden-baseline.json --check` (`new = 0`, `worsened = 0`).
+6. **Prune**: run `audit-slop.py "<repo>" --prose`, triage every doc/rule/skill claim (`Restates → delete`, `Enforceable → compile to L1–L3 & delete`, `Judgment → keep only if blinded ablation beats pre-registered prune threshold`), report never-opened docs, shrink touched ratchets, and verify `--prose --check` + `--baseline .garden-baseline.json --check` (`new = 0`, `worsened = 0`).
 
 ## 3. Delivery Proof (Mandatory)
 

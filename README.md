@@ -18,7 +18,7 @@
   <a href="./README.zh-CN.md">简体中文</a> ·
   <a href="./SKILL.md">SKILL.md</a> ·
   <a href="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml"><img src="https://github.com/luvio-arlan/ai-native-garden/actions/workflows/ci.yml/badge.svg" alt="CI" valign="middle" /></a> ·
-  <code>v4.0.0</code> · <code>Dual-Engine: Rust + Python</code> · <code>MIT</code>
+  <code>v4.1.0</code> · <code>Dual-Engine: Rust + Python</code> · <code>MIT</code>
 </p>
 
 ---
@@ -34,7 +34,7 @@ Writing less code on a single turn helps—until context grows, another agent jo
 
 ---
 
-## What Makes `ai-native-garden v4.0` Unrivaled
+## What Makes `ai-native-garden v4.1` Unrivaled
 
 Closed-loop engineering (`Trim → Prove → Gate → Freeze`) that fuses **always-on daily minimalism** with **deterministic L1–L3 mechanical harnesses**—with zero subjective dials (`lite/full/ultra`) and zero bloat:
 
@@ -61,6 +61,10 @@ Closed-loop engineering (`Trim → Prove → Gate → Freeze`) that fuses **alwa
     <tr>
       <td><strong>Unified Debt Ledger</strong><br/><sub><code>--debt</code> · Ratchet + Shortcuts</sub></td>
       <td>Tracks symbol-keyed ratchets (<code>.garden-baseline.json</code> v2.0/v2.1) and structured <code>garden:shortcut: ceiling=..., trigger=...</code> markers together. Missing triggers fail <code>--check</code> immediately.</td>
+    </tr>
+    <tr>
+      <td><strong>Prose-to-Code &amp; Blinded Ablation</strong><br/><sub><code>--prose</code> &amp; Pre-Registered Prune</sub></td>
+      <td>Inventories all agent-facing rules, skills, and specs by exact UTF-8 bytes with optional CI byte budgets (<code>--prose-budget-bytes</code>). Enforces 3-way triage (<em>Restates → delete · Enforceable → compile to L1–L3 · Judgment → prove via blinded ablation</em>) and bug-to-property escalation.</td>
     </tr>
     <tr>
       <td><strong>30× Dual-Engine + SARIF</strong><br/><sub>100% Raw-Bytes Parity</sub></td>
@@ -118,6 +122,7 @@ garden-audit . --snapshot > .garden-hot.json             # <=16 KiB monorepo hot
 garden-audit --brief --from .garden-hot.json             # Zero-walk fast path (2.65 ms p95)
 garden-audit . --diff --base main --head HEAD            # Changed symbols -> callers -> tests + #NNN IDs
 garden-audit . --debt --as-of 2026-12-01 --check         # Unified Ratchet + shortcut debt ledger
+garden-audit . --prose --prose-budget-bytes 16384 --check # Agent prose byte inventory + budget gate
 garden-audit . --format sarif                            # SARIF 2.1.0 for GitHub Code Scanning
 garden-audit . --capture-evidence --receipt run.json     # Trusted step receipt -> --evidence JSON
 ```
@@ -163,6 +168,11 @@ Real Apple Silicon measurements (independent cold processes, 100% raw-bytes Rust
       <td><a href="./references/daily-driver.md">daily-driver</a> · <a href="./references/playbook.md">playbook</a></td>
     </tr>
     <tr>
+      <td><strong>Prose-to-Code &amp; Ablation</strong></td>
+      <td><code>--prose</code> 3-way triage, blinded ablation w/ pre-registered prune rules, bug-to-property lock, surgical probes</td>
+      <td><a href="./references/prose-ablation.md">prose-ablation</a></td>
+    </tr>
+    <tr>
       <td><strong>Large Repos &amp; Monorepos</strong></td>
       <td>Mandatory baseline freeze, 1-slice multi-PR rollout, tiered <code>--affected</code>/<code>--full</code> gates, hot snapshots</td>
       <td><a href="./references/large-repos.md">large-repos</a></td>
@@ -199,7 +209,7 @@ Real Apple Silicon measurements (independent cold processes, 100% raw-bytes Rust
 
 ## Lineage
 
-- **Core Inspiration**: Lauren Tan ([@poteto](https://github.com/poteto)), *All Code Is Slop (Except Mine)* · OpenAI / Anthropic / Hashimoto / Stripe *Harness Engineering* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?*
+- **Core Inspiration**: Lauren Tan ([@poteto](https://github.com/poteto)), *All Code Is Slop (Except Mine)* &amp; `/no-prose` · OpenAI / Anthropic / Hashimoto / Stripe *Harness Engineering* · TigerBeetle *TigerStyle* · John Ousterhout *Deep Modules* · Kent Beck *Tidy First?*
 - **Tri-Model Co-Creation**: Architected, implemented, and cross-verified by **Gemini 4 Neon × GPT-6.2 Astra × Claude Opus 5.5**
 
 ## License
